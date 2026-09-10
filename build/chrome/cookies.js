@@ -1,3 +1,7 @@
+// CMCookies — shared cookie data layer (popup + manager).
+// Wraps the cookies API, tracks the active container store (Firefox
+// Multi-Account Containers), and implements delete-before-set so edits
+// never leave duplicates behind.
 const CMCookies = {
     _currentStoreId: null,
     _currentContainerName: null,
@@ -19,6 +23,8 @@ const CMCookies = {
         return d.replace(/^\./, "");
     },
 
+    // Attach the active store to cookie API options.
+    // The default store needs no storeId; real containers do.
     _storeOpts(opts) {
         if (this._currentStoreId && this._currentStoreId !== "firefox-default") {
             opts.storeId = this._currentStoreId;
@@ -26,6 +32,9 @@ const CMCookies = {
         return opts;
     },
 
+    // Detect the container + hostname of the active tab.
+    // Returns the hostname (or null on internal pages) and records the
+    // cookie store as a side effect for subsequent operations.
     async detectContainer() {
         try {
             const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -78,6 +87,8 @@ const CMCookies = {
         );
     },
 
+    // Remove from both http and https URLs: a cookie set under one
+    // scheme is invisible to a remove() using the other scheme.
     async remove(cookie) {
         const protocol = cookie.secure ? "https://" : "http://";
         const url = protocol + this.cleanDomain(cookie.domain) + cookie.path;

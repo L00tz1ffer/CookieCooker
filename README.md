@@ -2,11 +2,11 @@
 
 # Dev Cookie Manager
 
-**Browser-Extension fuer Cookie-Management im Entwicklungsumfeld.**
+**A browser extension for cookie management in development environments.**
 
-[![Firefox](https://img.shields.io/badge/Firefox-MV3-FF7139?logo=firefox&logoColor=white)](https://www.mozilla.org/de/firefox/)
+[![Firefox](https://img.shields.io/badge/Firefox-MV3-FF7139?logo=firefox&logoColor=white)](https://www.mozilla.org/firefox/)
 [![Chrome](https://img.shields.io/badge/Chrome-MV3-4285F4?logo=googlechrome&logoColor=white)](https://www.google.com/chrome/)
-[![License](https://img.shields.io/badge/License-MIT-green)](#lizenz)
+[![License](https://img.shields.io/badge/License-MIT-green)](#license)
 
 </div>
 
@@ -14,85 +14,85 @@
 
 ## Features
 
-| Feature | Beschreibung |
+| Feature | Description |
 |---------|-------------|
-| Cookie CRUD | Erstellen, bearbeiten, loeschen mit Zugriff auf alle Eigenschaften |
-| Manager-Tab | Full-page Ansicht: Domains → Subdomains → Cookies, inkl. „Alle"-Ebenen |
-| Container | Firefox Multi-Account Containers: Auswahl im Header, Farbe & Symbol anpassbar |
-| JSON Import/Export | Einzelne Cookies oder Saetze exportieren (Clipboard + Dialog-Fallback) und importieren |
-| Design-System | Dark/Light, Akzent- und Edit-Farbe **pro Theme** einstellbar, Auto-Kontrast |
-| Sprache | Deutsch / Englisch / System, global umschaltbar ohne Reload |
-| Skalierung | Schriftgroesse 10–50px, Modals wachsen mit |
-| Suche | Echtzeit-Filter ueber Name, Wert und Domain |
-| Bulk-Aktionen | Alle (gefilterten) Cookies einer Auswahl auf einmal loeschen |
-| Keine nativen Dialoge | Alle Bestaetigungen als eigene Blur-Modals (`CMModal`) |
+| Cookie CRUD | Create, edit and delete cookies with access to all properties |
+| Manager tab | Full-page view: domains → subdomains → cookies, including “All” levels |
+| Containers | Firefox Multi-Account Containers: header picker, customizable color & icon |
+| JSON import/export | Export single cookies or sets (clipboard + dialog fallback) and import them |
+| Design system | Dark/light, accent and edit color **per theme**, automatic contrast |
+| Language | German / English / System, switchable globally without reload |
+| Scaling | Font size 10–50px, modals grow along |
+| Search | Live filtering by name, value and domain |
+| Bulk actions | Delete all (filtered) cookies of a selection at once |
+| No native dialogs | All confirmations as custom blur modals (`CMModal`) |
 
 ---
 
 ## Screenshots
 
 <details>
-<summary><strong>Widget (Popup)</strong></summary>
+<summary><strong>Widget (popup)</strong></summary>
 
 ```
 ┌───────────────────────────────────────────────┐
 │ Cookie Manager [Banking]        [🌙] [⚙]     │
 ├───────────────────────────────────────────────┤
-│ Cookies laden                                 │
-│ [example.com                      ] [Laden]   │
-│ [ ] Subdomains einbeziehen                    │
+│ Load cookies                                  │
+│ [example.com                      ] [Load]    │
+│ [ ] Include subdomains                        │
 ├───────────────────────────────────────────────┤
-│ Cookies (3)  [________filtrern________]       │
+│ Cookies (3)  [________filter_________]        │
 │ session_id    S H      [Edit] [JSON] [Del]    │
 │ tracker       HO       [Edit] [JSON] [Del]    │
 │ token         S        [Edit] [JSON] [Del]    │
-│           3 Cookie(s) loeschen                │
+│           Delete 3 cookie(s)                  │
 ├───────────────────────────────────────────────┤
-│ [Alle als JSON]        [JSON importieren]     │
+│ [Export all as JSON]  [Import JSON]           │
 ├───────────────────────────────────────────────┤
-│ Neuen Cookie erstellen                        │
-│ [ Alle Domains verwalten ]                    │
+│ Create new cookie                             │
+│ [ Manage all domains ]                        │
 └───────────────────────────────────────────────┘
 ```
 
-Das Popup oeffnet sich auf 2/3 der Browserfenster-Groesse (Browser-Limit ca. 800×600).
+The popup opens at 2/3 of the browser window size (browser cap approx. 800×600).
 
 </details>
 
 <details>
-<summary><strong>Manager-Tab</strong></summary>
+<summary><strong>Manager tab</strong></summary>
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│ Cookie Manager  [● Arbeit ▾] [Aktualisieren] [🌙] [⚙]       │
+│ Cookie Manager  [● Work ▾] [Refresh] [🌙] [⚙]               │
 ├──────────────┬──────────────┬────────────────────────────────┤
 │ Domains (12) │ Subdom. (8)  │ Cookies (47)                   │
 │ [_________]  │ [_________]  │ [________________]             │
 ├──────────────┼──────────────┼────────────────────────────────┤
-│ ▶ Alle   47  │ ▶ Alle   47  │ session_id  S H  [Edit] [Del] │
+│ ▶ All    47  │ ▶ All    47  │ session_id  S H  [Edit] [Del] │
 │   google  12 │   www     8  │ tracker     HO   [Edit] [Del] │
 │   github   5 │   api     3  │ token       S    [Edit] [Del] │
-│   ...        │   ...        │ 47 Cookie(s) loeschen          │
-│              │              │ [Neuer Cookie]                 │
+│   ...        │   ...        │ Delete 47 cookie(s)            │
+│              │              │ [New cookie]                   │
 └──────────────┴──────────────┴────────────────────────────────┘
 ```
 
-Klick auf den Farbpunkt oeffnet **Container anpassen**: eine der 8 nativen
-Farben oder eine freie Custom-Farbe, eines der 12 nativen Icons oder ein
-eigenes Zeichen (z.B. 🚀). Native Wahlen wirken im ganzen Firefox,
-Custom-Werte als Anzeige-Override nur in der Extension.
+Clicking the color dot opens **Customize container**: one of the 8 native
+colors or any free custom color, one of the 12 native icons or a custom
+symbol (e.g. 🚀). Native choices apply across Firefox; custom values act
+as a display override inside this extension only.
 
 </details>
 
 <details>
-<summary><strong>Einstellungen</strong></summary>
+<summary><strong>Settings</strong></summary>
 
-- **Schriftgroesse**: Slider 10–50px, live, persistent
-- **Theme**: Dark / Light (Toggle im Header + Select)
-- **Sprache**: System / Deutsch / English, wirkt sofort in Popup + Manager
-- **Akzentfarbe** und **Edit-Farbe**: je Theme separat, Color-Picker mit
-  Live-Vorschau und Reset auf Theme-Default. Text auf Farbflaechen wird
-  automatisch kontrastgerechnet (kein unleserliches Lila auf Schwarz mehr).
+- **Font size**: slider 10–50px, live, persistent
+- **Theme**: dark / light (header toggle + select)
+- **Language**: system / German / English, applies instantly to popup + manager
+- **Accent color** and **edit color**: separate per theme, color picker with
+  live preview and reset to theme default. Text on colored surfaces is
+  contrast-computed automatically.
 
 </details>
 
@@ -100,10 +100,10 @@ Custom-Werte als Anzeige-Override nur in der Extension.
 
 ## Installation
 
-### Voraussetzungen
+### Requirements
 
 - Python 3.x
-- Firefox oder Chrome
+- Firefox or Chrome
 
 ### Firefox
 
@@ -111,13 +111,13 @@ Custom-Werte als Anzeige-Override nur in der Extension.
 python install.py -ff
 ```
 
-Dann in Firefox:
+Then in Firefox:
 
-1. `about:debugging` oeffnen
-2. **This Firefox** auswaehlen
-3. Alte Version ggf. **Remove** klicken
-4. **Load Temporary Add-on...** klicken
-5. `build/firefox/manifest.json` waehlen
+1. Open `about:debugging`
+2. Select **This Firefox**
+3. Remove the old version if present (**Remove**)
+4. Click **Load Temporary Add-on...**
+5. Select `build/firefox/manifest.json`
 
 ### Chrome
 
@@ -125,31 +125,31 @@ Dann in Firefox:
 python install.py -cr
 ```
 
-Dann in Chrome:
+Then in Chrome:
 
-1. `chrome://extensions/` oeffnen
-2. **Developer mode** aktivieren
-3. **Load unpacked** klicken
-4. `build/chrome` Ordner waehlen
+1. Open `chrome://extensions/`
+2. Enable **Developer mode**
+3. Click **Load unpacked**
+4. Select the `build/chrome` folder
 
-> Hinweis: Chrome hat keine Container-API – die Container-Auswahl blendet
-> sich dort automatisch aus, alles andere funktioniert gleich.
+> Note: Chrome has no container API – the container picker hides itself
+> there automatically, everything else works the same.
 
-### Nur Bauen
+### Build only
 
 ```bash
 python install.py -b
 ```
 
-Der Build kopiert `shared/`, legt das Browser-Manifest dazu, patcht fuer
-Chrome alle `browser.*`-Aufrufe auf `chrome.*` und prueft CSS-Klammern
-sowie JSON-Syntax.
+The build copies `shared/`, adds the browser manifest, patches all
+`browser.*` calls to `chrome.*` for Chrome, and validates CSS braces as
+well as JSON syntax.
 
 ---
 
-## JSON Format
+## JSON format
 
-### Einzelnes Cookie
+### Single cookie
 
 ```json
 {
@@ -164,7 +164,7 @@ sowie JSON-Syntax.
 }
 ```
 
-### Cookie-Satz (Import/Export)
+### Cookie set (import/export)
 
 ```json
 [
@@ -189,74 +189,74 @@ sowie JSON-Syntax.
 ]
 ```
 
-> **Tipp:** Ideal zum Migrieren von Cookies zwischen Containern oder Browsern.
+> **Tip:** ideal for migrating cookies between containers or browsers.
 
 ---
 
-## Projektstruktur
+## Project structure
 
 ```
 cookieditor/
-├── shared/                  # Gemeinsame Quelldateien
+├── shared/                  # Shared source files
 │   ├── popup/
-│   │   ├── popup.html       # Widget-Layout
-│   │   ├── popup.css        # Widget-Styles
-│   │   └── popup.js         # Widget-Logik
-│   ├── manage.html          # Manager-Tab Layout
-│   ├── manage.css           # Manager-Tab Styles
-│   ├── manage.js            # Manager-Tab Logik
-│   ├── i18n.js              # msg()/applyI18n() + Sprach-Override (CMI18n)
-│   ├── settings.js          # Theme/Font/Sprache/Farben (CMSettings)
-│   ├── cookies.js           # Cookie-API + Container/Store (CMCookies)
-│   ├── json.js              # Export/Import (CMJson)
-│   ├── ui.js                # Status, Formulare, Popup-Groesse (CMUi)
-│   ├── modal.js + modal.css # Dialog-Modul: Confirm/Text/Custom (CMModal)
-│   ├── containericons.js    # Container-Icons als Line-SVGs
-│   └── background.js        # Background-Script
+│   │   ├── popup.html       # Widget layout
+│   │   ├── popup.css        # Widget styles
+│   │   └── popup.js         # Widget logic
+│   ├── manage.html          # Manager tab layout
+│   ├── manage.css           # Manager tab styles
+│   ├── manage.js            # Manager tab logic
+│   ├── i18n.js              # msg()/applyI18n() + language override (CMI18n)
+│   ├── settings.js          # Theme/font/language/colors (CMSettings)
+│   ├── cookies.js           # Cookie API + container/store (CMCookies)
+│   ├── json.js              # Export/import (CMJson)
+│   ├── ui.js                # Status, forms, popup sizing (CMUi)
+│   ├── modal.js + modal.css # Dialog module: confirm/text/custom (CMModal)
+│   ├── containericons.js    # Container icons as line SVGs
+│   └── background.js        # Background script
 │   └── _locales/
-│       ├── en/messages.json # Englische Texte
-│       └── de/messages.json # Deutsche Texte
+│       ├── en/messages.json # English strings
+│       └── de/messages.json # German strings
 ├── firefox/
-│   └── manifest.json        # Firefox Manifest V3
+│   └── manifest.json        # Firefox manifest V3
 ├── chrome/
-│   └── manifest.json        # Chrome Manifest V3
-├── install.py               # Build-Script (inkl. CSS-/JSON-Checks)
+│   └── manifest.json        # Chrome manifest V3
+├── install.py               # Build script (incl. CSS/JSON checks)
 └── README.md
 ```
 
 ---
 
-## Berechtigungen
+## Permissions
 
-| Permission | Zweck |
-|------------|-------|
-| `cookies` | Lesen und Schreiben von Cookies |
-| `tabs` | Aktuelle Tab-URL und Container ermitteln |
-| `contextualIdentities` | Firefox Container (nur Firefox) |
-| `storage` | Deklariert; Einstellungen liegen in `localStorage` |
-| `host_permissions` | Zugriff auf Cookies aller Domains |
+| Permission | Purpose |
+|------------|---------|
+| `cookies` | Read and write cookies |
+| `tabs` | Detect current tab URL and container |
+| `contextualIdentities` | Firefox containers (Firefox only) |
+| `storage` | Declared; settings live in `localStorage` |
+| `host_permissions` | Cookie access on all domains |
 
 ---
 
 ## Development
 
 ```bash
-# Firefox bauen (+ oeffnen)
+# Build for Firefox (+ open)
 python install.py -ff
 
-# Chrome bauen (+ oeffnen)
+# Build for Chrome (+ open)
 python install.py -cr
 
-# Nur bauen (mit Checks)
+# Build only (with checks)
 python install.py -b
 ```
 
-Nach Aenderungen: Extension in `about:debugging` bzw.
-`chrome://extensions` **reloaden**. Bei hartnaeckigen Altlasten die
-temporäre Extension einmal entfernen und neu laden.
+After making changes, **reload** the extension in `about:debugging` or
+`chrome://extensions`. If stale state persists, remove the temporary
+extension once and load it again.
 
 ---
 
-## Lizenz
+## License
 
 [MIT](https://opensource.org/licenses/MIT)

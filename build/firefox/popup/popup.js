@@ -1,7 +1,11 @@
+// Popup logic: load cookies for the entered domain (or the active tab),
+// render editable cards, JSON import/export, settings modal wiring.
 let currentCookies = [];
 let editingId = null;
 
 
+// Load cookies for the domain field (falling back to the active tab),
+// update the container badge, and render.
 async function load() {
     try {
         const input = document.getElementById("domain").value.trim();

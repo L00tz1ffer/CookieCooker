@@ -1,5 +1,5 @@
-/* CMModal — zentrales Modal-Styling (Popup + Manager).
-   Nutzt die Theme-Variablen und .btn-Klassen der jeweiligen Seite. */
+/* CMModal — shared modal styling (popup + manager).
+   Uses the theme variables and .btn classes of the hosting page. */
 
 .cm-overlay {
     position: fixed;

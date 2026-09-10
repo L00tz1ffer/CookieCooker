@@ -1,4 +1,7 @@
+// CMUi — shared UI helpers (popup + manager): status bar, cookie card
+// markup, form readers, and popup sizing.
 const CMUi = {
+    // Escape text for safe HTML interpolation (cookie values are untrusted).
     escapeHtml(s) {
         return String(s == null ? "" : s).replace(/[&<>"']/g, ch =>
             ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
@@ -114,7 +117,8 @@ const CMUi = {
         };
     },
 
-    // Manage-Tab: Create-Formular liegt als Klassen-Form im Cookie-Panel (keine IDs).
+    // Manager tab: the create form lives inside the cookie panel as a
+    // class-based form (no IDs), so it needs its own reader scoped to a root.
     readCreateFormIn(rootEl) {
         const q = sel => rootEl.querySelector(sel);
         return {
@@ -135,8 +139,8 @@ const CMUi = {
         document.getElementById("cDays").value = "30";
     },
 
-    // Popup auf einen Anteil des Browserfensters aufziehen (2/3 Breite + Höhe).
-    // Browser deckeln Popups (ca. 800x600); was darüber hinausgeht, wird ignoriert.
+    // Grow the popup to a fraction of the chrome window (2/3 width + height).
+    // Browsers cap popups (approx. 800x600); anything beyond is ignored.
     async fitPopupToViewport(frac) {
         try {
             const ext = (typeof globalThis.chrome !== "undefined") ? globalThis.chrome : globalThis.chrome;

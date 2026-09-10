@@ -1,9 +1,11 @@
-// CMModal — zentrales Modal-Modul (Popup + Manager).
-// Ersetzt alle nativen Dialoge (alert/confirm/prompt).
+// CMModal — shared modal module (popup + manager).
+// Replaces all native dialogs (alert/confirm/prompt).
 // API:
 //   CMModal.confirm({ title, message, confirmLabel, cancelLabel, danger }) -> Promise<boolean>
-//   CMModal.showText({ title, text })  — Text/JSON-Anzeige mit Kopieren-Button
-// Styling: modal.css (Blur-Backdrop). Nutzt die .btn-Klassen der Seite.
+//   CMModal.showText({ title, text })  — text/JSON viewer with a copy button
+//   CMModal.custom({ title, bodyNode, buttons }) — free-form dialog, no promise
+//   CMModal.close() — dismiss the current dialog
+// Styling: modal.css (blur backdrop). Reuses the page's .btn classes.
 
 const CMModal = {
     _overlay: null,
@@ -82,7 +84,7 @@ const CMModal = {
         this._close(false);
     },
 
-    // Freier Dialog mit eigenem Body (z.B. Farbauswahl). Kein Promise.
+    // Free-form dialog with a custom body (e.g. color picker). No promise.
     custom({ title, bodyNode, buttons }) {
         this._resolve = null;
         this._open({ title, bodyNode, buttons: buttons || [] });

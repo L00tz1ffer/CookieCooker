@@ -1,3 +1,6 @@
+// Background script: message-based cookie helpers (list/set/remove).
+// Note: popup and manager currently call the cookies API directly via
+// CMCookies; these handlers stay available for future callers.
 console.log("[CookieManager] background loaded");
 
 browser.runtime.onMessage.addListener((msg, sender, sendResponse) => {

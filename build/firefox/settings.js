@@ -1,3 +1,6 @@
+// CMSettings — shared settings module (popup + manager).
+// Persists theme, font size, language, accent color and edit color in
+// localStorage and applies them to CSS variables / the DOM.
 const CMSettings = {
     COLOR_DEFAULTS: {
         light: { accent: "#0e7490", edit: "#0969da" },
@@ -28,8 +31,8 @@ const CMSettings = {
         localStorage.setItem("cm-lang", lang);
     },
 
-    // Farben werden PRO Theme gespeichert (cm-accent-light / cm-accent-dark ...),
-    // damit Bright und Dark unabhaengig einstellbar sind.
+    // Colors are stored PER theme (cm-accent-light / cm-accent-dark, ...),
+    // so bright and dark can be customized independently.
     _colorKey(kind) {
         return "cm-" + kind + "-" + CMSettings.currentTheme();
     },
@@ -62,7 +65,7 @@ const CMSettings = {
         return 0.2126 * ch((num >> 16) & 255) + 0.7152 * ch((num >> 8) & 255) + 0.0722 * ch(num & 255);
     },
 
-    // Textfarbe auf farbigen Flaechen automatisch waehlen (Kontrast).
+    // Pick a readable text color for colored surfaces (contrast).
     _contrastText(hex) {
         return CMSettings._luminance(hex) > 0.4 ? "#0b1413" : "#ffffff";
     },
@@ -99,7 +102,7 @@ const CMSettings = {
         }
     },
 
-    // Gespeicherte Farben des AKTUELLEN Themes anwenden (nach Themewechsel).
+    // Apply the stored colors of the CURRENT theme (after a theme switch).
     applyStoredColors() {
         const accent = CMSettings.getStoredColor("accent");
         const edit = CMSettings.getStoredColor("edit");
@@ -141,7 +144,7 @@ const CMSettings = {
         CMSettings.applyStoredColors();
     },
 
-    // Picker + Theme-Badges auf das aktuelle Theme synchronisieren.
+    // Sync the color pickers + theme badges with the current theme.
     refreshColorUI() {
         const theme = CMSettings.currentTheme();
         const name = msg(theme === "dark" ? "themeDark" : "themeLight");

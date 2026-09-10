@@ -1,7 +1,7 @@
-// Container-Icons als Line-SVGs im Stil der nativen Icons.
-// Die internen Original-SVGs sind fuer Extensions nicht zugreifbar,
-// daher eigene Nachzeichnungen (24x24, currentColor).
-// Keys = die 12 festen Icon-Namen der Container-API.
+// Container icons as line SVGs in the style of the native icons.
+// The internal original SVGs are not accessible to extensions,
+// hence these redraws (24x24, currentColor).
+// Keys = the 12 fixed icon names of the container API.
 
 const CONTAINER_ICON_SVGS = {
     fingerprint: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 20v-6a5 5 0 0 1 10 0v6"/><path d="M9.5 20v-6a2.5 2.5 0 0 1 5 0v6"/><path d="M12 20v-5"/></svg>',

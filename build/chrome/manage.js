@@ -1,9 +1,17 @@
+// Manager tab logic: three-column cookie chrome
+// (domains -> subdomains -> cookies) with container support.
+//
+// Selection model:
+//   selectedDomain    — base domain or "__all__" (everything)
+//   selectedSubdomain — exact subdomain, "__all__" (everything) or
+//                       "__domain_all__" (all cookies of the domain)
 let allCookies = [];
 let selectedDomain = null;
 let selectedSubdomain = null;
 let editingId = null;
 
 
+// Reload all cookies for the active container store and repaint domains.
 async function loadAllCookies() {
     try {
         allCookies = await CMCookies.fetchAll();
@@ -65,8 +73,8 @@ function getSubdomainCookies(subdomain) {
 }
 
 
-// Basisliste fuer die aktuelle Auswahl:
-// "__all__" = alle Cookies, "__domain_all__" = alle der gewaehlten Domain.
+// Base list for the current selection:
+// "__all__" = all cookies, "__domain_all__" = all cookies of the domain.
 function getSelectedCookies() {
     if (selectedSubdomain === "__all__") return allCookies.slice();
     if (selectedSubdomain === "__domain_all__") {
@@ -425,6 +433,8 @@ function restoreContainerStore() {
 }
 
 
+// Fill the container dropdown (hidden without container support or
+// without user-created containers) and restore the persisted store.
 async function loadContainers() {
     const bar = document.getElementById("containerBar");
     const select = document.getElementById("containerSelect");
@@ -456,7 +466,7 @@ async function loadContainers() {
         opt.textContent = id.name;
         if (id.colorCode) opt.dataset.color = id.colorCode;
         if (id.icon) opt.dataset.icon = id.icon;
-        // Custom-Farb-Override (nur Anzeige) gewinnt gegen die native Farbe.
+        // Custom color override (display only) wins over the native color.
         const override = containerColorOverride(id.cookieStoreId);
         if (override) opt.dataset.color = override;
         select.appendChild(opt);
@@ -481,7 +491,7 @@ function updateContainerColor() {
 }
 
 
-// Dot zeigt: Custom-Zeichen > natives Icon (SVG) > leerer Farbpunkt.
+// The dot shows: custom symbol > native icon (SVG) > plain color dot.
 function renderContainerDotSymbol(dot, opt) {
     const storeId = CMCookies.getStoreId();
     const custom = storeId ? containerSymbolOverride(storeId) : null;
@@ -497,6 +507,7 @@ function renderContainerDotSymbol(dot, opt) {
 }
 
 
+// Switch the working container: persist, reset the selection, reload.
 async function switchContainer() {
     const select = document.getElementById("containerSelect");
     const storeId = select.value;
@@ -519,7 +530,7 @@ async function switchContainer() {
 }
 
 
-// Die 8 festen Firefox-Containerfarben ( contextualIdentities.update ).
+// The 8 fixed Firefox container colors (contextualIdentities.update).
 const CONTAINER_COLORS = [
     { name: "blue", code: "#37adff" },
     { name: "turquoise", code: "#00c79a" },
@@ -532,7 +543,7 @@ const CONTAINER_COLORS = [
 ];
 
 
-// Die 12 festen Icons der Container-API (SVGs aus containericons.js).
+// The 12 fixed icons of the container API (SVGs from containericons.js).
 const CONTAINER_ICONS = [
     "fingerprint", "briefcase", "dollar", "cart", "circle", "gift",
     "vacation", "food", "fruit", "pet", "tree", "chill"

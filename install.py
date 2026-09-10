@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+"""Dev Cookie Manager — build & install script.
+
+Builds the Firefox and Chrome extensions from shared/ plus the
+browser-specific manifest, patches browser.* to chrome.* for Chrome,
+and validates CSS braces and JSON syntax.
+"""
 import argparse
 import os
 import platform
@@ -47,7 +53,7 @@ def check_css(out):
             with open(path, "r", encoding="utf8") as f:
                 content = f.read()
             if content.count("{") != content.count("}"):
-                print(f"  [css-check] FEHLER: ungleiche Klammern in {path}")
+                print(f"  [css-check] ERROR: unbalanced braces in {path}")
                 ok = False
     return ok
 
@@ -64,7 +70,7 @@ def check_json(out):
                 with open(path, "r", encoding="utf8") as f:
                     jsonlib.load(f)
             except Exception as e:
-                print(f"  [json-check] FEHLER in {path}: {e}")
+                print(f"  [json-check] ERROR in {path}: {e}")
                 ok = False
     return ok
 
@@ -94,7 +100,7 @@ def build():
     if overall_ok:
         print("  Build complete.\n")
     else:
-        print("  Build mit CSS-FEHLERN abgeschlossen!\n")
+        print("  Build finished WITH ERRORS!\n")
 
 
 def find_chrome():
@@ -149,12 +155,12 @@ def install_chrome():
     ext_path = os.path.join(BUILD, "chrome")
     chrome = find_chrome()
     if not chrome:
-        print("  [chrome] Chrome/Chromium nicht gefunden.")
-        print(f"  [chrome] Manuell laden: chrome://extensions -> Load unpacked -> {ext_path}")
+        print("  [chrome] Chrome/Chromium not found.")
+        print(f"  [chrome] Load manually: chrome://extensions -> Load unpacked -> {ext_path}")
         return
-    print("  [chrome] Starte Chrome mit Extension...")
+    print("  [chrome] Starting Chrome with extension...")
     subprocess.Popen([chrome, f"--load-extension={ext_path}"])
-    print(f"  [chrome] Fertig: {ext_path}")
+    print(f"  [chrome] Done: {ext_path}")
 
 
 def install_firefox():
@@ -163,34 +169,34 @@ def install_firefox():
 
     webext = find_webext()
     if webext:
-        print("  [firefox] Starte mit web-ext...")
+        print("  [firefox] Starting with web-ext...")
         subprocess.Popen(
             [webext, "run", "-s", ext_path],
             cwd=ext_path
         )
-        print("  [firefox] Fertig.")
+        print("  [firefox] Done.")
         return
 
     firefox = find_firefox()
     if not firefox:
-        print("  [firefox] Firefox nicht gefunden.")
-        print(f"  [firefox] Manuell laden: about:debugging -> Load Temporary Add-on -> {manifest}")
+        print("  [firefox] Firefox not found.")
+        print(f"  [firefox] Load manually: about:debugging -> Load Temporary Add-on -> {manifest}")
         return
 
-    print("  [firefox] Starte Firefox...")
+    print("  [firefox] Starting Firefox...")
     subprocess.Popen([firefox, "about:debugging#/runtime/this-firefox"])
     print()
-    print("  === Firefox manuell laden ===")
-    print("  1. Klicke 'Load Temporary Add-on...'")
-    print(f"  2. Waehle: {manifest}")
+    print("  === Load into Firefox manually ===")
+    print("  1. Click 'Load Temporary Add-on...'")
+    print(f"  2. Select: {manifest}")
     print()
 
 
 def main():
     parser = argparse.ArgumentParser(description="Dev Cookie Manager - Build & Install")
-    parser.add_argument("-cr", "--chrome", action="store_true", help="In Chrome installieren")
-    parser.add_argument("-ff", "--firefox", action="store_true", help="In Firefox installieren")
-    parser.add_argument("-b", "--build-only", action="store_true", help="Nur bauen")
+    parser.add_argument("-cr", "--chrome", action="store_true", help="Install in Chrome")
+    parser.add_argument("-ff", "--firefox", action="store_true", help="Install in Firefox")
+    parser.add_argument("-b", "--build-only", action="store_true", help="Build only")
     args = parser.parse_args()
 
     if not args.chrome and not args.firefox and not args.build_only:

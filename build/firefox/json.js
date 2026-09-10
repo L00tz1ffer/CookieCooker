@@ -1,3 +1,6 @@
+// CMJson — shared JSON export/import (popup + manager).
+// Export prefers the clipboard and falls back to a copy dialog;
+// import accepts a single object or an array of cookie objects.
 const CMJson = {
     cookieToJson(c) {
         return {
