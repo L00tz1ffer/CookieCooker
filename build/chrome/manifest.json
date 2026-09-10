@@ -1,8 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "Dev Cookie Manager",
+  "name": "__MSG_extName__",
+  "description": "__MSG_extDescription__",
+  "default_locale": "en",
+  "incognito": "spanning",
   "version": "1.0",
-  "description": "Manage Chrome cookies for development and testing.",
   "permissions": [
     "cookies",
     "activeTab",

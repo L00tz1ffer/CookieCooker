@@ -4,20 +4,12 @@ let selectedSubdomain = null;
 let editingId = null;
 
 
-function showStatus(msg, type) {
-    const el = document.getElementById("status");
-    el.textContent = msg;
-    el.className = "status " + type;
-    setTimeout(() => { el.className = "status hidden"; }, 3000);
-}
-
-
 async function loadAllCookies() {
     try {
-        allCookies = await chrome.cookies.getAll({});
+        allCookies = await CMCookies.fetchAll();
         renderDomains();
     } catch (e) {
-        showStatus("Cookie-Zugriff: " + e.message, "error");
+        CMUi.showStatus("statusCookieAccess", "error", [e.message]);
     }
 }
 
@@ -50,7 +42,7 @@ function getSubdomains(domain, filter) {
     const map = {};
     allCookies.forEach(c => {
         const d = c.domain.replace(/^\./, "");
-        if (!d.endsWith(domain) && d !== domain) return;
+        if (d !== domain && !d.endsWith("." + domain)) return;
         const sub = d === domain ? domain : d;
         if (filter && !sub.includes(filter)) return;
         if (!map[sub]) map[sub] = 0;
@@ -69,10 +61,20 @@ function getDomainCookies(domain) {
 
 
 function getSubdomainCookies(subdomain) {
-    return allCookies.filter(c => {
-        const d = c.domain.replace(/^\./, "");
-        return d === subdomain;
-    });
+    return allCookies.filter(c => c.domain.replace(/^\./, "") === subdomain);
+}
+
+
+// Basisliste fuer die aktuelle Auswahl:
+// "__all__" = alle Cookies, "__domain_all__" = alle der gewaehlten Domain.
+function getSelectedCookies() {
+    if (selectedSubdomain === "__all__") return allCookies.slice();
+    if (selectedSubdomain === "__domain_all__") {
+        if (!selectedDomain || selectedDomain === "__all__") return [];
+        return getDomainCookies(selectedDomain);
+    }
+    if (!selectedSubdomain) return [];
+    return getSubdomainCookies(selectedSubdomain);
 }
 
 
@@ -87,7 +89,7 @@ function renderDomains() {
 
     const allEl = document.createElement("div");
     allEl.className = "item" + (selectedDomain === "__all__" ? " active" : "");
-    allEl.innerHTML = '<span class="item-name" style="font-weight:600">Alle</span>' +
+    allEl.innerHTML = '<span class="item-name" style="font-weight:600">' + msg("labelAll") + '</span>' +
                        '<span class="item-count">' + allCookies.length + '</span>';
     allEl.addEventListener("click", () => {
         selectedDomain = "__all__";
@@ -100,7 +102,10 @@ function renderDomains() {
     container.appendChild(allEl);
 
     if (!domains.length && filter) {
-        container.innerHTML += '<div class="empty">Keine Treffer.</div>';
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = msg("emptyNoResults");
+        container.appendChild(empty);
         return;
     }
 
@@ -111,7 +116,7 @@ function renderDomains() {
                        '<span class="item-count">' + cnt + '</span>';
         el.addEventListener("click", () => {
             selectedDomain = domain;
-            selectedSubdomain = null;
+            selectedSubdomain = "__domain_all__";
             editingId = null;
             renderDomains();
             renderSubdomains();
@@ -131,7 +136,7 @@ function renderSubdomains() {
     editingId = null;
 
     if (!selectedDomain) {
-        container.innerHTML = '<div class="empty">Domain waehlen.</div>';
+        container.innerHTML = '<div class="empty">' + msg("emptySelectDomain") + '</div>';
         count.textContent = "0";
         renderCookies();
         return;
@@ -143,7 +148,7 @@ function renderSubdomains() {
 
         const allEl = document.createElement("div");
         allEl.className = "item" + (selectedSubdomain === "__all__" ? " active" : "");
-        allEl.innerHTML = '<span class="item-name" style="font-weight:600">Alle</span>' +
+        allEl.innerHTML = '<span class="item-name" style="font-weight:600">' + msg("labelAll") + '</span>' +
                            '<span class="item-count">' + allCookies.length + '</span>';
         allEl.addEventListener("click", () => {
             selectedSubdomain = "__all__";
@@ -170,12 +175,26 @@ function renderSubdomains() {
     }
 
     const subs = getSubdomains(selectedDomain, filter);
-    count.textContent = subs.length;
+    const domainCookies = getDomainCookies(selectedDomain);
+    count.textContent = String(subs.length + 1);
 
-    if (subs.length <= 1 && !filter) {
-        selectedSubdomain = selectedDomain;
-        container.innerHTML = '<div class="item active"><span class="item-name">' + selectedDomain + '</span></div>';
+    const allEl = document.createElement("div");
+    allEl.className = "item" + (selectedSubdomain === "__domain_all__" ? " active" : "");
+    allEl.innerHTML = '<span class="item-name" style="font-weight:600">' + msg("labelAll") + '</span>' +
+                      '<span class="item-count">' + domainCookies.length + '</span>';
+    allEl.addEventListener("click", () => {
+        selectedSubdomain = "__domain_all__";
+        editingId = null;
+        renderSubdomains();
         renderCookies();
+    });
+    container.appendChild(allEl);
+
+    if (!subs.length && filter) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = msg("emptyNoResults");
+        container.appendChild(empty);
         return;
     }
 
@@ -198,35 +217,26 @@ function renderSubdomains() {
 function renderCookies() {
     const container = document.getElementById("cookieEditor");
     const count = document.getElementById("cookieCount");
-    const searchCookie = document.getElementById("searchCookie").value.trim().toLowerCase();
+    const searchQuery = document.getElementById("searchCookie").value.trim().toLowerCase();
 
     container.innerHTML = "";
 
     if (!selectedSubdomain) {
-        container.innerHTML = '<div class="empty">Subdomain waehlen.</div>';
+        container.innerHTML = '<div class="empty">' + msg("emptySelectSubdomain") + '</div>';
         count.textContent = "0";
         return;
     }
 
-    let cookies;
-    if (selectedSubdomain === "__all__") {
-        cookies = allCookies.slice();
-    } else {
-        cookies = getSubdomainCookies(selectedSubdomain);
-    }
+    let cookies = getSelectedCookies();
 
-    if (searchCookie) {
-        cookies = cookies.filter(c =>
-            c.name.toLowerCase().includes(searchCookie) ||
-            c.value.toLowerCase().includes(searchCookie) ||
-            c.domain.toLowerCase().includes(searchCookie)
-        );
+    if (searchQuery) {
+        cookies = CMCookies.filterBySearch(cookies, searchQuery);
     }
 
     count.textContent = cookies.length;
 
     if (!cookies.length) {
-        container.innerHTML = '<div class="empty">Keine Cookies fuer ' + selectedSubdomain + '.</div>';
+        container.innerHTML = '<div class="empty">' + msg("emptyNoCookiesFor", [selectedSubdomain]) + '</div>';
         return;
     }
 
@@ -238,22 +248,22 @@ function renderCookies() {
         card.className = "cookie-card";
 
         if (isEditing) {
-            card.innerHTML = buildEditForm(c);
+            card.innerHTML = CMUi.buildEditForm(c);
             card.querySelector(".edit-form").addEventListener("submit", e => {
                 e.preventDefault();
-                saveEdit(c);
+                saveEdit(c, card);
             });
             card.querySelector(".btn-cancel").addEventListener("click", () => {
                 editingId = null;
                 renderCookies();
             });
         } else {
-            card.innerHTML = buildDisplayRow(c);
+            card.innerHTML = buildManageDisplayRow(c);
             card.querySelector(".btn-edit").addEventListener("click", () => {
                 editingId = id;
                 renderCookies();
             });
-            card.querySelector(".btn-delete").addEventListener("click", () => removeCookie(c));
+            card.querySelector(".btn-delete").addEventListener("click", () => deleteCookie(c));
         }
 
         container.appendChild(card);
@@ -266,299 +276,507 @@ function renderCookies() {
         delAll.style.cursor = "pointer";
         delAll.style.color = "var(--danger)";
         delAll.style.fontSize = "0.85em";
-        delAll.textContent = cookies.length + " Cookie(s) loeschen";
+        delAll.textContent = msg("deleteAllCount", [String(cookies.length)]);
         delAll.addEventListener("click", deleteAllCookies);
         container.appendChild(delAll);
     }
 
     const createCard = document.createElement("div");
     createCard.className = "cookie-card";
-    createCard.innerHTML = buildCreateForm();
+    const prefillDomain = selectedSubdomain === "__all__"
+        ? ""
+        : selectedSubdomain === "__domain_all__" ? selectedDomain : selectedSubdomain;
+    createCard.innerHTML = CMUi.buildCreateForm(prefillDomain);
     createCard.querySelector(".create-form").addEventListener("submit", e => {
         e.preventDefault();
-        createCookie();
+        createCookie(createCard);
     });
     container.appendChild(createCard);
 }
 
 
-function buildDisplayRow(c) {
+function buildManageDisplayRow(c) {
+    const esc = CMUi.escapeHtml;
     const flags = [];
     if (c.secure) flags.push('<span class="flag">S</span>');
     if (c.httpOnly) flags.push('<span class="flag">H</span>');
-    if (c.sameSite && c.sameSite !== "unspecified") flags.push('<span class="flag">' + c.sameSite + '</span>');
+    if (c.sameSite && c.sameSite !== "unspecified") flags.push('<span class="flag">' + esc(c.sameSite) + '</span>');
     if (c.hostOnly) flags.push('<span class="flag">HO</span>');
 
     return '<div class="cookie-header">' +
-        '<span class="cookie-name">' + c.name + '</span>' +
+        '<span class="cookie-name">' + esc(c.name) + '</span>' +
         '<span class="cookie-flags">' + flags.join("") + '</span>' +
         '<div class="cookie-actions">' +
-            '<button class="btn small primary btn-edit">Edit</button>' +
-            '<button class="btn small danger btn-delete">Del</button>' +
+            '<button class="btn small edit btn-edit">' + msg("btnEdit") + '</button>' +
+            '<button class="btn small danger btn-delete">' + msg("btnDel") + '</button>' +
         '</div>' +
     '</div>' +
-    '<div class="cookie-path">' + c.domain + c.path + '</div>' +
+    '<div class="cookie-path">' + esc(c.domain) + esc(c.path) + '</div>' +
     '<div class="cookie-value">' +
-        '<input class="val-display" value="' + c.value.replace(/"/g, '&quot;') + '" readonly>' +
+        '<input class="val-display" value="' + esc(c.value) + '" readonly>' +
     '</div>';
 }
 
 
-function buildEditForm(c) {
-    return '<form class="edit-form">' +
-    '<div class="form-grid">' +
-        '<label>Name<input class="e-name" value="' + c.name.replace(/"/g, '&quot;') + '" required></label>' +
-        '<label>Wert<input class="e-value" value="' + c.value.replace(/"/g, '&quot;') + '" required></label>' +
-        '<label>Domain<input class="e-domain" value="' + c.domain.replace(/"/g, '&quot;') + '" required></label>' +
-        '<label>Pfad<input class="e-path" value="' + c.path.replace(/"/g, '&quot;') + '"></label>' +
-        '<label>SameSite<select class="e-samesite">' +
-            '<option value="lax"' + (c.sameSite === "lax" ? " selected" : "") + '>Lax</option>' +
-            '<option value="strict"' + (c.sameSite === "strict" ? " selected" : "") + '>Strict</option>' +
-            '<option value="none"' + (c.sameSite === "none" ? " selected" : "") + '>None</option>' +
-        '</select></label>' +
-        '<label>Ablauf (Tage)<input class="e-days" type="number" min="1" value="30"></label>' +
-    '</div>' +
-    '<div class="form-row checks">' +
-        '<label><input class="e-secure" type="checkbox"' + (c.secure ? " checked" : "") + '> Secure</label>' +
-        '<label><input class="e-httponly" type="checkbox"' + (c.httpOnly ? " checked" : "") + '> HttpOnly</label>' +
-    '</div>' +
-    '<div class="form-row">' +
-        '<button type="submit" class="btn primary">Speichern</button>' +
-        '<button type="button" class="btn secondary btn-cancel">Abbrechen</button>' +
-    '</div>' +
-    '</form>';
-}
-
-
-function buildCreateForm() {
-    return '<form class="edit-form create-form">' +
-    '<div class="form-grid">' +
-        '<label>Name<input class="c-name" required placeholder="name"></label>' +
-        '<label>Wert<input class="c-value" required placeholder="wert"></label>' +
-        '<label>Domain<input class="c-domain" value="' + (selectedSubdomain || "") + '" required></label>' +
-        '<label>Pfad<input class="c-path" value="/" placeholder="/"></label>' +
-        '<label>SameSite<select class="c-samesite">' +
-            '<option value="lax">Lax</option>' +
-            '<option value="strict">Strict</option>' +
-            '<option value="none">None</option>' +
-        '</select></label>' +
-        '<label>Ablauf (Tage)<input class="c-days" type="number" min="1" value="30"></label>' +
-    '</div>' +
-    '<div class="form-row checks">' +
-        '<label><input class="c-secure" type="checkbox"> Secure</label>' +
-        '<label><input class="c-httponly" type="checkbox"> HttpOnly</label>' +
-    '</div>' +
-    '<div class="form-row">' +
-        '<button type="submit" class="btn primary">Erstellen</button>' +
-    '</div>' +
-    '</form>';
-}
-
-
-async function saveEdit(orig) {
+async function saveEdit(orig, cardEl) {
     try {
-        const form = document.querySelector(".cookie-card .edit-form");
-        const name = form.querySelector(".e-name").value.trim();
-        const value = form.querySelector(".e-value").value.trim() || orig.value;
-        const domain = form.querySelector(".e-domain").value.trim();
-        const path = form.querySelector(".e-path").value.trim() || "/";
-        const sameSite = form.querySelector(".e-samesite").value;
-        const secure = form.querySelector(".e-secure").checked;
-        const httpOnly = form.querySelector(".e-httponly").checked;
-        const days = parseInt(form.querySelector(".e-days").value, 10) || 30;
+        const data = CMUi.readEditForm(cardEl);
 
-        if (!name || !domain) {
-            showStatus("Name und Domain erforderlich.", "error");
+        if (!data.name || !data.domain) {
+            CMUi.showStatus("errorNameDomainRequired", "error");
             return;
         }
 
-        const protocol = secure ? "https://" : "http://";
-        const url = protocol + domain + path;
-
-        await chrome.cookies.remove({ url: url, name: orig.name });
-        const altProtocol = secure ? "http://" : "https://";
-        await chrome.cookies.remove({ url: altProtocol + domain + path, name: orig.name }).catch(() => {});
-
-        await chrome.cookies.set({
-            url: url,
-            name: name,
-            value: value,
-            domain: domain,
-            path: path,
-            secure: secure,
-            httpOnly: httpOnly,
-            sameSite: sameSite,
-            expirationDate: Math.floor(Date.now() / 1000) + (days * 86400)
+        await CMCookies.edit(orig, {
+            name: data.name,
+            value: data.value || orig.value,
+            domain: data.domain,
+            path: data.path,
+            secure: data.secure,
+            httpOnly: data.httpOnly,
+            sameSite: data.sameSite,
+            expirationDate: Math.floor(Date.now() / 1000) + (data.days * 86400)
         });
 
         editingId = null;
-        showStatus("Cookie gespeichert.", "success");
+        CMUi.showStatus("statusCookieSaved", "success");
         await loadAllCookies();
         renderSubdomains();
         renderCookies();
     } catch (e) {
-        showStatus("Fehler: " + e.message, "error");
+        CMUi.showStatus("statusError", "error", [e.message]);
     }
 }
 
 
-async function removeCookie(cookie) {
+async function deleteCookie(cookie) {
     try {
-        const protocol = cookie.secure ? "https://" : "http://";
-        const url = protocol + cookie.domain + cookie.path;
-        await chrome.cookies.remove({ url: url, name: cookie.name });
-        const altProtocol = cookie.secure ? "http://" : "https://";
-        await chrome.cookies.remove({ url: altProtocol + cookie.domain + cookie.path, name: cookie.name }).catch(() => {});
-
-        showStatus("Cookie geloescht.", "success");
+        await CMCookies.remove(cookie);
+        CMUi.showStatus("statusCookieDeleted", "success");
         await loadAllCookies();
         renderSubdomains();
         renderCookies();
     } catch (e) {
-        showStatus("Fehler: " + e.message, "error");
+        CMUi.showStatus("statusError", "error", [e.message]);
     }
 }
 
 
 async function deleteAllCookies() {
-    const searchCookie = document.getElementById("searchCookie").value.trim().toLowerCase();
-    let cookies;
-    if (selectedSubdomain === "__all__") {
-        cookies = allCookies.slice();
-    } else {
-        cookies = getSubdomainCookies(selectedSubdomain);
+    const searchQuery = document.getElementById("searchCookie").value.trim().toLowerCase();
+    let cookies = getSelectedCookies();
+
+    if (searchQuery) {
+        cookies = CMCookies.filterBySearch(cookies, searchQuery);
     }
-    if (searchCookie) {
-        cookies = cookies.filter(c =>
-            c.name.toLowerCase().includes(searchCookie) ||
-            c.value.toLowerCase().includes(searchCookie) ||
-            c.domain.toLowerCase().includes(searchCookie)
-        );
-    }
+
     if (!cookies.length) return;
-    if (!confirm(cookies.length + " Cookie(s) wirklich loeschen?")) return;
+    const confirmed = await CMModal.confirm({
+        title: msg("titleConfirmDelete"),
+        message: msg("confirmDeleteAll", [String(cookies.length)]),
+        confirmLabel: msg("btnDel"),
+        danger: true
+    });
+    if (!confirmed) return;
 
-    for (const c of cookies) {
-        try {
-            const protocol = c.secure ? "https://" : "http://";
-            await chrome.cookies.remove({ url: protocol + c.domain + c.path, name: c.name });
-            await chrome.cookies.remove({ url: (c.secure ? "http://" : "https://") + c.domain + c.path, name: c.name }).catch(() => {});
-        } catch (e) {}
-    }
-
-    showStatus(cookies.length + " Cookie(s) geloescht.", "success");
+    await CMCookies.removeBatch(cookies);
+    CMUi.showStatus("statusCookiesDeleted", "success", [String(cookies.length)]);
     await loadAllCookies();
     renderSubdomains();
     renderCookies();
 }
 
 
-async function createCookie() {
+async function createCookie(cardEl) {
     try {
-        const form = document.querySelector(".create-form");
-        const name = form.querySelector(".c-name").value.trim();
-        const value = form.querySelector(".c-value").value.trim();
-        const domain = form.querySelector(".c-domain").value.trim();
-        const path = form.querySelector(".c-path").value.trim() || "/";
-        const sameSite = form.querySelector(".c-samesite").value;
-        const secure = form.querySelector(".c-secure").checked;
-        const httpOnly = form.querySelector(".c-httponly").checked;
-        const days = parseInt(form.querySelector(".c-days").value, 10) || 30;
+        const data = CMUi.readCreateFormIn(cardEl);
 
-        if (!name || !value || !domain) {
-            showStatus("Name, Wert und Domain erforderlich.", "error");
+        if (!data.name || !data.value || !data.domain) {
+            CMUi.showStatus("errorNameValueDomainRequired", "error");
             return;
         }
 
-        const protocol = secure ? "https://" : "http://";
-        const url = protocol + domain + path;
-
-        await chrome.cookies.set({
-            url: url,
-            name: name,
-            value: value,
-            domain: domain,
-            path: path,
-            secure: secure,
-            httpOnly: httpOnly,
-            sameSite: sameSite,
-            expirationDate: Math.floor(Date.now() / 1000) + (days * 86400)
+        await CMCookies.set({
+            name: data.name,
+            value: data.value,
+            domain: data.domain,
+            path: data.path,
+            secure: data.secure,
+            httpOnly: data.httpOnly,
+            sameSite: data.sameSite,
+            expirationDate: Math.floor(Date.now() / 1000) + (data.days * 86400)
         });
 
-        showStatus("Cookie erstellt.", "success");
+        CMUi.showStatus("statusCookieCreated", "success");
         await loadAllCookies();
         renderSubdomains();
         renderCookies();
     } catch (e) {
-        showStatus("Fehler: " + e.message, "error");
+        CMUi.showStatus("statusError", "error", [e.message]);
     }
 }
 
 
-function applyTheme(theme) {
-    document.documentElement.setAttribute("data-theme", theme);
-    document.getElementById("themeToggle").textContent = theme === "dark" ? "Light" : "Dark";
-    localStorage.setItem("cm-theme", theme);
+function restoreContainerStore() {
+    try {
+        const saved = localStorage.getItem("cm-container");
+        if (saved) CMCookies.setStore(saved, localStorage.getItem("cm-container-name") || null);
+    } catch (e) {}
 }
 
 
-function applyFontSize(size) {
-    document.documentElement.style.setProperty("--font-scale", size + "px");
-    localStorage.setItem("cm-fontsize", size);
-    document.getElementById("fontSizeVal").textContent = size + "px";
+async function loadContainers() {
+    const bar = document.getElementById("containerBar");
+    const select = document.getElementById("containerSelect");
+
+    let identities = [];
+    try {
+        const ext = (typeof globalThis.chrome !== "undefined") ? globalThis.chrome : globalThis.chrome;
+        if (!ext.contextualIdentities || !ext.contextualIdentities.query) throw new Error("no container support");
+        identities = await ext.contextualIdentities.query({});
+    } catch (e) {
+        bar.classList.add("hidden");
+        return;
+    }
+
+    if (!identities.length) {
+        bar.classList.add("hidden");
+        return;
+    }
+
+    select.innerHTML = "";
+    const def = document.createElement("option");
+    def.value = "firefox-default";
+    def.textContent = msg("containerDefault");
+    select.appendChild(def);
+
+    identities.forEach(id => {
+        const opt = document.createElement("option");
+        opt.value = id.cookieStoreId;
+        opt.textContent = id.name;
+        if (id.colorCode) opt.dataset.color = id.colorCode;
+        if (id.icon) opt.dataset.icon = id.icon;
+        // Custom-Farb-Override (nur Anzeige) gewinnt gegen die native Farbe.
+        const override = containerColorOverride(id.cookieStoreId);
+        if (override) opt.dataset.color = override;
+        select.appendChild(opt);
+    });
+
+    select.value = CMCookies.getStoreId() || "firefox-default";
+    updateContainerColor();
+    bar.classList.remove("hidden");
 }
 
 
-function loadSettings() {
-    const theme = localStorage.getItem("cm-theme") || "dark";
-    const font = localStorage.getItem("cm-fontsize") || "12";
-    applyTheme(theme);
-    applyFontSize(font);
+function updateContainerColor() {
+    const select = document.getElementById("containerSelect");
+    const dot = document.getElementById("containerDot");
+    const opt = select.selectedOptions && select.selectedOptions[0];
+    const color = (opt && opt.dataset.color) || "transparent";
+    select.style.setProperty("--container-color", color);
+    if (dot) {
+        dot.style.setProperty("--container-dot-color", color === "transparent" ? "var(--text-muted)" : color);
+        renderContainerDotSymbol(dot, opt);
+    }
+}
+
+
+// Dot zeigt: Custom-Zeichen > natives Icon (SVG) > leerer Farbpunkt.
+function renderContainerDotSymbol(dot, opt) {
+    const storeId = CMCookies.getStoreId();
+    const custom = storeId ? containerSymbolOverride(storeId) : null;
+    const icon = opt && opt.dataset.icon ? opt.dataset.icon : null;
+    dot.classList.toggle("has-symbol", !!(custom || (icon && CONTAINER_ICON_SVGS[icon])));
+    if (custom) {
+        dot.textContent = custom;
+    } else if (icon && CONTAINER_ICON_SVGS[icon]) {
+        dot.innerHTML = CONTAINER_ICON_SVGS[icon];
+    } else {
+        dot.innerHTML = "";
+    }
+}
+
+
+async function switchContainer() {
+    const select = document.getElementById("containerSelect");
+    const storeId = select.value;
+    const opt = select.selectedOptions && select.selectedOptions[0];
+    const name = storeId === "firefox-default" ? null : (opt ? opt.textContent : storeId);
+
+    CMCookies.setStore(storeId, name);
+    try {
+        localStorage.setItem("cm-container", storeId);
+        localStorage.setItem("cm-container-name", name || "");
+    } catch (e) {}
+
+    updateContainerColor();
+    selectedDomain = null;
+    selectedSubdomain = null;
+    editingId = null;
+    await loadAllCookies();
+    renderSubdomains();
+    renderCookies();
+}
+
+
+// Die 8 festen Firefox-Containerfarben ( contextualIdentities.update ).
+const CONTAINER_COLORS = [
+    { name: "blue", code: "#37adff" },
+    { name: "turquoise", code: "#00c79a" },
+    { name: "green", code: "#51cd00" },
+    { name: "yellow", code: "#ffcb00" },
+    { name: "orange", code: "#ff9f00" },
+    { name: "red", code: "#ff613d" },
+    { name: "pink", code: "#ff4bda" },
+    { name: "purple", code: "#af51f5" }
+];
+
+
+// Die 12 festen Icons der Container-API (SVGs aus containericons.js).
+const CONTAINER_ICONS = [
+    "fingerprint", "briefcase", "dollar", "cart", "circle", "gift",
+    "vacation", "food", "fruit", "pet", "tree", "chill"
+];
+
+
+function containerColorOverride(storeId) {
+    try {
+        return localStorage.getItem("cm-containercolor-" + storeId) || null;
+    } catch (e) {
+        return null;
+    }
+}
+
+function containerSymbolOverride(storeId) {
+    try {
+        return localStorage.getItem("cm-containersymbol-" + storeId) || null;
+    } catch (e) {
+        return null;
+    }
+}
+
+
+function openContainerStyleDialog() {
+    const storeId = CMCookies.getStoreId();
+    if (!storeId || storeId === "firefox-default") return;
+
+    const select = document.getElementById("containerSelect");
+    const opt = select.selectedOptions && select.selectedOptions[0];
+    const currentColor = ((opt && opt.dataset.color) || "").toLowerCase();
+    const currentIcon = (opt && opt.dataset.icon) || "";
+
+    const body = document.createElement("div");
+
+    const colorLabel = document.createElement("div");
+    colorLabel.className = "cm-section-label";
+    colorLabel.textContent = msg("labelColor");
+    body.appendChild(colorLabel);
+
+    const grid = document.createElement("div");
+    grid.className = "cm-color-grid compact-8";
+    CONTAINER_COLORS.forEach(c => {
+        const swatch = document.createElement("button");
+        swatch.type = "button";
+        swatch.className = "cm-color-swatch" + (currentColor === c.code.toLowerCase() ? " active" : "");
+        swatch.style.background = c.code;
+        swatch.title = c.name;
+        swatch.setAttribute("aria-label", c.name);
+        swatch.addEventListener("click", async () => {
+            await changeContainerColor(c.name);
+            CMModal.close();
+        });
+        grid.appendChild(swatch);
+    });
+    body.appendChild(grid);
+
+    const customColorRow = document.createElement("div");
+    customColorRow.className = "cm-custom-row";
+    const customColorInput = document.createElement("input");
+    customColorInput.type = "color";
+    customColorInput.value = /^#[0-9a-f]{6}$/i.test(currentColor) ? currentColor : "#37adff";
+    customColorInput.setAttribute("aria-label", msg("labelCustomColor"));
+    const customColorBtn = document.createElement("button");
+    customColorBtn.type = "button";
+    customColorBtn.className = "btn secondary";
+    customColorBtn.textContent = msg("btnApply");
+    customColorBtn.addEventListener("click", () => {
+        applyCustomContainerColor(customColorInput.value);
+        CMModal.close();
+    });
+    const customColorLabel = document.createElement("span");
+    customColorLabel.textContent = msg("labelCustomColor");
+    customColorRow.appendChild(customColorInput);
+    customColorRow.appendChild(customColorBtn);
+    customColorRow.appendChild(customColorLabel);
+    body.appendChild(customColorRow);
+
+    const iconLabel = document.createElement("div");
+    iconLabel.className = "cm-section-label";
+    iconLabel.textContent = msg("labelIcon");
+    body.appendChild(iconLabel);
+
+    const iconGrid = document.createElement("div");
+    iconGrid.className = "cm-color-grid compact-6";
+    CONTAINER_ICONS.forEach(name => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cm-icon-btn" + (currentIcon === name ? " active" : "");
+        btn.innerHTML = CONTAINER_ICON_SVGS[name] || "";
+        btn.title = name;
+        btn.setAttribute("aria-label", name);
+        btn.addEventListener("click", async () => {
+            await changeContainerIcon(name);
+            CMModal.close();
+        });
+        iconGrid.appendChild(btn);
+    });
+    body.appendChild(iconGrid);
+
+    const customSymbolRow = document.createElement("div");
+    customSymbolRow.className = "cm-custom-row";
+    const customSymbolInput = document.createElement("input");
+    customSymbolInput.type = "text";
+    customSymbolInput.maxLength = 4;
+    customSymbolInput.placeholder = "🚀";
+    customSymbolInput.value = containerSymbolOverride(storeId) || "";
+    customSymbolInput.setAttribute("aria-label", msg("labelCustomSymbol"));
+    const customSymbolBtn = document.createElement("button");
+    customSymbolBtn.type = "button";
+    customSymbolBtn.className = "btn secondary";
+    customSymbolBtn.textContent = msg("btnApply");
+    customSymbolBtn.addEventListener("click", () => {
+        applyCustomContainerSymbol(customSymbolInput.value.trim());
+        CMModal.close();
+    });
+    const customSymbolLabel = document.createElement("span");
+    customSymbolLabel.textContent = msg("labelCustomSymbol");
+    customSymbolRow.appendChild(customSymbolInput);
+    customSymbolRow.appendChild(customSymbolBtn);
+    customSymbolRow.appendChild(customSymbolLabel);
+    body.appendChild(customSymbolRow);
+
+    CMModal.custom({
+        title: msg("titleContainerStyle"),
+        bodyNode: body,
+        buttons: [
+            { label: msg("btnCancel"), kind: "secondary", onClick: () => CMModal.close() }
+        ]
+    });
+}
+
+
+async function changeContainerColor(colorName) {
+    const storeId = CMCookies.getStoreId();
+    if (!storeId || storeId === "firefox-default") return;
+    try {
+        const ext = (typeof globalThis.chrome !== "undefined") ? globalThis.chrome : globalThis.chrome;
+        const updated = await ext.contextualIdentities.update(storeId, { color: colorName });
+        try {
+            localStorage.removeItem("cm-containercolor-" + storeId);
+        } catch (e) {}
+        const select = document.getElementById("containerSelect");
+        const opt = select.querySelector('option[value="' + storeId + '"]');
+        if (opt && updated && updated.colorCode) opt.dataset.color = updated.colorCode;
+        updateContainerColor();
+    } catch (e) {
+        CMUi.showStatus("statusError", "error", [e.message]);
+    }
+}
+
+
+async function changeContainerIcon(iconName) {
+    const storeId = CMCookies.getStoreId();
+    if (!storeId || storeId === "firefox-default") return;
+    try {
+        const ext = (typeof globalThis.chrome !== "undefined") ? globalThis.chrome : globalThis.chrome;
+        const updated = await ext.contextualIdentities.update(storeId, { icon: iconName });
+        try {
+            localStorage.removeItem("cm-containersymbol-" + storeId);
+        } catch (e) {}
+        const select = document.getElementById("containerSelect");
+        const opt = select.querySelector('option[value="' + storeId + '"]');
+        if (opt && updated && updated.icon) opt.dataset.icon = updated.icon;
+        updateContainerColor();
+    } catch (e) {
+        CMUi.showStatus("statusError", "error", [e.message]);
+    }
+}
+
+
+function applyCustomContainerColor(hex) {
+    const storeId = CMCookies.getStoreId();
+    if (!storeId || storeId === "firefox-default" || !/^#[0-9a-f]{6}$/i.test(hex)) return;
+    try {
+        localStorage.setItem("cm-containercolor-" + storeId, hex);
+    } catch (e) {}
+    const select = document.getElementById("containerSelect");
+    const opt = select.querySelector('option[value="' + storeId + '"]');
+    if (opt) opt.dataset.color = hex;
+    updateContainerColor();
+}
+
+
+function applyCustomContainerSymbol(symbol) {
+    const storeId = CMCookies.getStoreId();
+    if (!storeId || storeId === "firefox-default") return;
+    try {
+        if (symbol) localStorage.setItem("cm-containersymbol-" + storeId, symbol);
+        else localStorage.removeItem("cm-containersymbol-" + storeId);
+    } catch (e) {}
+    updateContainerColor();
+}
+
+
+function initEventListeners() {
+    document.getElementById("refresh").addEventListener("click", () => {
+        loadAllCookies().then(() => {
+            renderSubdomains();
+            renderCookies();
+        });
+    });
+    document.getElementById("searchDomain").addEventListener("input", renderDomains);
+    document.getElementById("searchSubdomain").addEventListener("input", renderSubdomains);
+    document.getElementById("searchCookie").addEventListener("input", renderCookies);
+    document.getElementById("containerSelect").addEventListener("change", switchContainer);
+    document.getElementById("containerDot").addEventListener("click", openContainerStyleDialog);
+
+    CMSettings.bindSettingsModal({
+        settingsBtn: document.getElementById("settingsBtn"),
+        closeSettings: document.getElementById("closeSettings"),
+        settingsModal: document.getElementById("settingsModal"),
+        settingsTheme: document.getElementById("settingsTheme"),
+        fontSize: document.getElementById("fontSize"),
+        fontSizeVal: document.getElementById("fontSizeVal"),
+        themeToggle: document.getElementById("themeToggle"),
+        settingsLang: document.getElementById("settingsLang"),
+        accentColor: document.getElementById("accentColor"),
+        accentReset: document.getElementById("accentReset"),
+        editColor: document.getElementById("editColor"),
+        editReset: document.getElementById("editReset"),
+        onLanguageChange: async () => {
+            await loadContainers();
+            renderDomains();
+            renderSubdomains();
+            renderCookies();
+        }
+    });
+}
+
+
+async function init() {
+    const { theme, font, lang } = CMSettings.load();
+    await CMI18n.load(lang);
+    applyI18n();
+    CMSettings.updateThemeToggle(document.getElementById("themeToggle"), theme);
     document.getElementById("settingsTheme").value = theme;
     document.getElementById("fontSize").value = font;
     document.getElementById("fontSizeVal").textContent = font + "px";
+    document.getElementById("settingsLang").value = lang;
+    CMSettings.refreshColorUI();
+    restoreContainerStore();
+    initEventListeners();
+    await loadContainers();
+    loadAllCookies();
 }
 
-
-document.getElementById("themeToggle").addEventListener("click", () => {
-    const current = document.documentElement.getAttribute("data-theme");
-    const next = current === "dark" ? "light" : "dark";
-    applyTheme(next);
-    document.getElementById("settingsTheme").value = next;
-});
-
-document.getElementById("settingsBtn").addEventListener("click", () => {
-    document.getElementById("settingsModal").classList.remove("hidden");
-});
-
-document.getElementById("closeSettings").addEventListener("click", () => {
-    document.getElementById("settingsModal").classList.add("hidden");
-});
-
-document.getElementById("settingsModal").addEventListener("click", e => {
-    if (e.target === e.currentTarget) {
-        e.currentTarget.classList.add("hidden");
-    }
-});
-
-document.getElementById("settingsTheme").addEventListener("change", e => {
-    applyTheme(e.target.value);
-});
-
-document.getElementById("fontSize").addEventListener("input", e => {
-    applyFontSize(e.target.value);
-});
-
-document.getElementById("refresh").addEventListener("click", () => {
-    loadAllCookies().then(() => {
-        renderSubdomains();
-        renderCookies();
-    });
-});
-
-document.getElementById("searchDomain").addEventListener("input", renderDomains);
-document.getElementById("searchSubdomain").addEventListener("input", renderSubdomains);
-document.getElementById("searchCookie").addEventListener("input", renderCookies);
-
-loadSettings();
-loadAllCookies();
+init();

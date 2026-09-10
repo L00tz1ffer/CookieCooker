@@ -5,12 +5,16 @@
     --bg-active: #e9ecef;
     --bg-input: #ffffff;
     --border: #e1e4e8;
-    --border-focus: #6c5ce7;
+    --border-focus: #0e7490;
     --text: #24292e;
     --text-secondary: #586069;
     --text-muted: #8b949e;
-    --accent: #6c5ce7;
-    --accent-hover: #5a4bd1;
+    --accent: #0e7490;
+    --accent-hover: #0b677f;
+    --on-accent: #ffffff;
+    --edit: #0969da;
+    --edit-hover: #0757b3;
+    --on-edit: #ffffff;
     --danger: #cf222e;
     --danger-bg: #ffebe9;
     --success: #1a7f37;
@@ -28,12 +32,16 @@
     --bg-active: #388bfd33;
     --bg-input: #0d1117;
     --border: #30363d;
-    --border-focus: #a371f7;
+    --border-focus: #2dd4bf;
     --text: #c9d1d9;
     --text-secondary: #8b949e;
     --text-muted: #6e7681;
-    --accent: #a371f7;
-    --accent-hover: #8957e5;
+    --accent: #2dd4bf;
+    --accent-hover: #5eead4;
+    --on-accent: #04211e;
+    --edit: #58a6ff;
+    --edit-hover: #79b8ff;
+    --on-edit: #06121f;
     --danger: #f85149;
     --danger-bg: #3d1214;
     --success: #3fb950;
@@ -136,7 +144,7 @@ main {
 
 .badge {
     background: var(--accent);
-    color: #fff;
+    color: var(--on-accent, #fff);
     font-size: 9px;
     padding: 0px 4px;
     border-radius: 6px;
@@ -296,6 +304,7 @@ input, select {
     background: var(--bg-input);
     color: var(--text);
     outline: none;
+    min-width: 0;
 }
 
 input:focus, select:focus {
@@ -324,11 +333,20 @@ input:focus, select:focus {
 
 .btn.primary {
     background: var(--accent);
-    color: #fff;
+    color: var(--on-accent, #fff);
 }
 
 .btn.primary:hover {
     background: var(--accent-hover);
+}
+
+.btn.edit {
+    background: var(--edit);
+    color: var(--on-edit, #fff);
+}
+
+.btn.edit:hover {
+    background: var(--edit-hover);
 }
 
 .btn.secondary {
@@ -382,13 +400,64 @@ input:focus, select:focus {
     display: none !important;
 }
 
+.container-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.container-inline select {
+    max-width: 160px;
+    border-left: 3px solid var(--container-color, var(--border));
+}
+
+.container-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: none;
+    padding: 0;
+    background: var(--container-dot-color, var(--text-muted));
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.container-dot.has-symbol {
+    width: auto;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 4px;
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.container-dot svg {
+    width: 12px;
+    height: 12px;
+}
+
+.color-theme {
+    font-size: 0.8em;
+    color: var(--text-muted);
+    margin-left: auto;
+    white-space: nowrap;
+}
+
 .modal {
     position: fixed;
     top: 0;
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(0,0,0,0.5);
+    background: rgba(10, 13, 22, 0.45);
+    -webkit-backdrop-filter: blur(8px) saturate(1.25);
+    backdrop-filter: blur(8px) saturate(1.25);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -399,7 +468,9 @@ input:focus, select:focus {
     background: var(--bg-panel);
     border: 1px solid var(--border);
     border-radius: 6px;
-    width: 320px;
+    width: min(24em, calc(100vw - 32px));
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
 }
 
 .modal-header {
@@ -426,16 +497,29 @@ input:focus, select:focus {
     display: flex;
     gap: 8px;
     align-items: center;
+    flex-wrap: wrap;
 }
 
 .range-row span {
     font-size: 0.9em;
     color: var(--text-muted);
-    min-width: 32px;
+    min-width: 2.5em;
+    white-space: nowrap;
+}
+
+input[type="color"] {
+    width: 44px;
+    height: 24px;
+    padding: 1px 2px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: var(--bg-input);
+    cursor: pointer;
 }
 
 input[type="range"] {
     flex: 1;
+    min-width: 0;
     padding: 0;
     border: none;
     background: none;
@@ -443,4 +527,11 @@ input[type="range"] {
 
 input[type="range"]:focus {
     outline: none;
+}
+
+.color-theme {
+    font-size: 0.8em;
+    color: var(--text-muted);
+    margin-left: auto;
+    white-space: nowrap;
 }

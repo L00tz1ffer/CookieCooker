@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <link rel="stylesheet" href="popup.css">
+<link rel="stylesheet" href="../modal.css">
 </head>
 
 <body>
@@ -11,109 +12,136 @@
   <h1>Cookie Manager <span id="containerBadge" class="badge"></span></h1>
   <div class="header-actions">
     <button id="themeToggle" class="theme-toggle">Dark</button>
-    <button id="settingsBtn" class="theme-toggle">Einstellungen</button>
+    <button id="settingsBtn" class="theme-toggle" data-i18n="btnSettings">Einstellungen</button>
   </div>
 </header>
 
 <section id="status" class="status hidden"></section>
 
 <section class="card">
-  <h2>Cookies laden</h2>
+  <h2 data-i18n="sectionLoadCookies">Cookies laden</h2>
   <div class="row">
-    <input id="domain" placeholder="Domain (z.B. localhost)" autocomplete="off">
-    <button id="load" class="btn primary">Laden</button>
+    <input id="domain" data-i18n-placeholder="placeholderDomain" placeholder="Domain (z.B. localhost)" autocomplete="off">
+    <button id="load" class="btn primary" data-i18n="btnLoad">Laden</button>
   </div>
   <div class="row checks" style="margin-top:4px">
-    <label><input id="subdomains" type="checkbox"> Subdomains einbeziehen</label>
+    <label><input id="subdomains" type="checkbox"> <span data-i18n="labelSubdomains">Subdomains einbeziehen</span></label>
   </div>
 </section>
 
 <section class="card">
-  <h2>Cookies <span id="count" class="badge">0</span></h2>
+  <h2><span data-i18n="sectionCookies">Cookies</span> <span id="count" class="badge">0</span></h2>
   <div class="row" style="margin-bottom:6px">
-    <input id="searchCookie" placeholder="Cookie filtern..." autocomplete="off" style="flex:1">
+    <input id="searchCookie" data-i18n-placeholder="placeholderFilterCookie" placeholder="Cookies filtern..." autocomplete="off" style="flex:1">
   </div>
-  <div id="empty" class="empty">Keine Cookies gefunden.</div>
+  <div id="empty" class="empty" data-i18n="emptyNoCookies">Keine Cookies gefunden.</div>
   <div id="cookieList"></div>
 </section>
 
 <section class="card">
-  <h2>JSON Import / Export</h2>
+  <h2 data-i18n="sectionJsonImportExport">JSON Import / Export</h2>
   <div class="row" style="margin-bottom:6px">
-    <button id="exportAll" class="btn secondary" style="flex:1">Alle als JSON</button>
-    <button id="importJson" class="btn secondary" style="flex:1">JSON importieren</button>
+    <button id="exportAll" class="btn secondary" style="flex:1" data-i18n="btnExportAll">Alle als JSON</button>
+    <button id="importJson" class="btn secondary" style="flex:1" data-i18n="btnImportJson">JSON importieren</button>
   </div>
   <div id="importArea" class="hidden">
-    <textarea id="jsonInput" rows="6" placeholder='[{"name":"id","value":"abc","domain":"example.com","path":"/"}]'></textarea>
+    <textarea id="jsonInput" rows="6" data-i18n-placeholder="placeholderJson" placeholder='[{"name":"id","value":"abc","domain":"example.com","path":"/"}]'></textarea>
     <div class="row" style="margin-top:6px">
-      <button id="doImport" class="btn primary">Importieren</button>
-      <button id="cancelImport" class="btn secondary">Abbrechen</button>
+      <button id="doImport" class="btn primary" data-i18n="btnImport">Importieren</button>
+      <button id="cancelImport" class="btn secondary" data-i18n="btnCancel">Abbrechen</button>
     </div>
   </div>
 </section>
 
 <section class="card">
-  <h2>Neuen Cookie erstellen</h2>
+  <h2 data-i18n="sectionNewCookie">Neuen Cookie erstellen</h2>
   <form id="createForm" autocomplete="off">
     <div class="grid">
-      <label>Name
-        <input id="cName" required placeholder="cookie_name">
+      <label><span data-i18n="labelName">Name</span>
+        <input id="cName" required data-i18n-placeholder="placeholderName" placeholder="cookie_name">
       </label>
-      <label>Wert
-        <input id="cValue" required placeholder="cookie_value">
+      <label><span data-i18n="labelValue">Wert</span>
+        <input id="cValue" required data-i18n-placeholder="placeholderValue" placeholder="cookie_value">
       </label>
-      <label>Domain
-        <input id="cDomain" required placeholder="z.B. localhost">
+      <label><span data-i18n="labelDomain">Domain</span>
+        <input id="cDomain" required data-i18n-placeholder="placeholderDomain" placeholder="z.B. localhost">
       </label>
-      <label>Pfad
+      <label><span data-i18n="labelPath">Pfad</span>
         <input id="cPath" value="/" placeholder="/">
       </label>
-      <label>SameSite
+      <label><span data-i18n="labelSameSite">SameSite</span>
         <select id="cSameSite">
           <option value="lax">Lax</option>
           <option value="strict">Strict</option>
           <option value="none">None</option>
         </select>
       </label>
-      <label>Ablauf (Tage)
+      <label><span data-i18n="labelExpires">Ablauf (Tage)</span>
         <input id="cDays" type="number" min="1" value="30">
       </label>
     </div>
     <div class="row checks">
-      <label><input id="cSecure" type="checkbox"> Secure</label>
-      <label><input id="cHttpOnly" type="checkbox"> HttpOnly</label>
+      <label><input id="cSecure" type="checkbox"> <span data-i18n="labelSecure">Secure</span></label>
+      <label><input id="cHttpOnly" type="checkbox"> <span data-i18n="labelHttpOnly">HttpOnly</span></label>
     </div>
-    <button type="submit" class="btn primary">Erstellen</button>
+    <button type="submit" class="btn primary" data-i18n="btnCreate">Erstellen</button>
   </form>
 </section>
 
 <footer>
-  <button id="manageBtn" class="btn secondary" style="width:100%">Alle Domains verwalten</button>
+  <button id="manageBtn" class="btn secondary" style="width:100%" data-i18n="btnManageAll">Alle Domains verwalten</button>
 </footer>
 
 <div id="settingsModal" class="modal hidden">
   <div class="modal-content">
     <div class="modal-header">
-      <h3>Einstellungen</h3>
+      <h3 data-i18n="sectionSettings">Einstellungen</h3>
       <button id="closeSettings" class="btn secondary small">X</button>
     </div>
     <div class="modal-body">
-      <label>Schriftgroesse
+      <label><span data-i18n="labelFontSize">Schriftgroesse</span>
         <div class="row">
           <input id="fontSize" type="range" min="10" max="50" value="13">
           <span id="fontSizeVal">13px</span>
         </div>
       </label>
-      <label>Theme
+      <label><span data-i18n="labelTheme">Theme</span>
         <select id="settingsTheme">
-          <option value="dark">Dark</option>
-          <option value="light">Light</option>
+          <option value="dark" data-i18n="btnDark">Dark</option>
+          <option value="light" data-i18n="btnLight">Light</option>
         </select>
+      </label>
+      <label><span data-i18n="labelLanguage">Sprache</span>
+        <select id="settingsLang">
+          <option value="system" data-i18n="langSystem">System</option>
+          <option value="de">Deutsch</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+      <label><span data-i18n="labelAccent">Akzentfarbe</span>
+        <div class="row">
+          <input id="accentColor" type="color" value="#0e7490">
+          <button id="accentReset" class="btn secondary small" data-i18n="btnReset" data-i18n-title="titleResetColor" title="Farbe zuruecksetzen">Reset</button>
+          <span id="accentThemeName" class="color-theme"></span>
+        </div>
+      </label>
+      <label><span data-i18n="labelEditColor">Edit-Farbe</span>
+        <div class="row">
+          <input id="editColor" type="color" value="#0969da">
+          <button id="editReset" class="btn secondary small" data-i18n="btnReset" data-i18n-title="titleResetColor" title="Farbe zuruecksetzen">Reset</button>
+          <span id="editThemeName" class="color-theme"></span>
+        </div>
       </label>
     </div>
   </div>
 </div>
 
+<script src="../i18n.js"></script>
+<script src="../settings.js"></script>
+<script src="../modal.js"></script>
+<script src="../cookies.js"></script>
+<script src="../json.js"></script>
+<script src="../ui.js"></script>
 <script src="popup.js"></script>
 </body>
 </html>

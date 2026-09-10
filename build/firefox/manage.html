@@ -2,37 +2,42 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>Cookie Manager</title>
+<title data-i18n="headerTitle">Cookie Manager</title>
 <link rel="stylesheet" href="manage.css">
+<link rel="stylesheet" href="modal.css">
 </head>
 <body>
 
 <header>
-  <h1>Cookie Manager</h1>
+  <h1 data-i18n="headerTitle">Cookie Manager</h1>
   <div class="header-actions">
-    <button id="refresh" class="btn secondary">Aktualisieren</button>
+    <span id="containerBar" class="container-inline hidden">
+      <button id="containerDot" class="container-dot" type="button" data-i18n-title="titleContainerColor" title="Containerfarbe aendern"></button>
+      <select id="containerSelect" data-i18n-title="labelContainer" title="Container"></select>
+    </span>
+    <button id="refresh" class="btn secondary" data-i18n="btnRefresh">Aktualisieren</button>
     <button id="themeToggle" class="btn secondary">Dark</button>
-    <button id="settingsBtn" class="btn secondary">Einstellungen</button>
+    <button id="settingsBtn" class="btn secondary" data-i18n="btnSettings">Einstellungen</button>
   </div>
 </header>
 
 <main>
   <aside id="domainList" class="panel">
-    <h2>Domains <span id="domainCount" class="badge">0</span></h2>
-    <div class="panel-search"><input id="searchDomain" placeholder="Filtern..." autocomplete="off"></div>
+    <h2><span data-i18n="labelDomains">Domains</span> <span id="domainCount" class="badge">0</span></h2>
+    <div class="panel-search"><input id="searchDomain" data-i18n-placeholder="placeholderFilter" placeholder="Filtern..." autocomplete="off"></div>
     <div id="domains"></div>
   </aside>
 
   <aside id="subdomainList" class="panel">
-    <h2>Subdomains <span id="subdomainCount" class="badge">0</span></h2>
-    <div class="panel-search"><input id="searchSubdomain" placeholder="Filtern..." autocomplete="off"></div>
+    <h2><span data-i18n="labelSubdomains">Subdomains</span> <span id="subdomainCount" class="badge">0</span></h2>
+    <div class="panel-search"><input id="searchSubdomain" data-i18n-placeholder="placeholderFilter" placeholder="Filtern..." autocomplete="off"></div>
     <div id="subdomains"></div>
   </aside>
 
   <section id="editor" class="panel">
-    <h2>Cookies <span id="cookieCount" class="badge">0</span></h2>
+    <h2><span data-i18n="sectionCookies">Cookies</span> <span id="cookieCount" class="badge">0</span></h2>
     <div class="panel-search">
-      <input id="searchCookie" placeholder="Filtern..." autocomplete="off">
+      <input id="searchCookie" data-i18n-placeholder="placeholderFilter" placeholder="Filtern..." autocomplete="off">
     </div>
     <div id="cookieEditor"></div>
   </section>
@@ -43,26 +48,54 @@
 <div id="settingsModal" class="modal hidden">
   <div class="modal-content">
     <div class="modal-header">
-      <h3>Einstellungen</h3>
+      <h3 data-i18n="sectionSettings">Einstellungen</h3>
       <button id="closeSettings" class="btn secondary small">X</button>
     </div>
     <div class="modal-body">
-      <label>Schriftgroesse
+      <label><span data-i18n="labelFontSize">Schriftgroesse</span>
         <div class="range-row">
           <input id="fontSize" type="range" min="10" max="50" value="13">
           <span id="fontSizeVal">13px</span>
         </div>
       </label>
-      <label>Theme
+      <label><span data-i18n="labelTheme">Theme</span>
         <select id="settingsTheme">
-          <option value="dark">Dark</option>
-          <option value="light">Light</option>
+          <option value="dark" data-i18n="btnDark">Dark</option>
+          <option value="light" data-i18n="btnLight">Light</option>
         </select>
+      </label>
+      <label><span data-i18n="labelLanguage">Sprache</span>
+        <select id="settingsLang">
+          <option value="system" data-i18n="langSystem">System</option>
+          <option value="de">Deutsch</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+      <label><span data-i18n="labelAccent">Akzentfarbe</span>
+        <div class="range-row">
+          <input id="accentColor" type="color" value="#0e7490">
+          <button id="accentReset" class="btn secondary small" data-i18n="btnReset" data-i18n-title="titleResetColor" title="Farbe zuruecksetzen">Reset</button>
+          <span id="accentThemeName" class="color-theme"></span>
+        </div>
+      </label>
+      <label><span data-i18n="labelEditColor">Edit-Farbe</span>
+        <div class="range-row">
+          <input id="editColor" type="color" value="#0969da">
+          <button id="editReset" class="btn secondary small" data-i18n="btnReset" data-i18n-title="titleResetColor" title="Farbe zuruecksetzen">Reset</button>
+          <span id="editThemeName" class="color-theme"></span>
+        </div>
       </label>
     </div>
   </div>
 </div>
 
+<script src="i18n.js"></script>
+<script src="settings.js"></script>
+<script src="modal.js"></script>
+<script src="containericons.js"></script>
+<script src="cookies.js"></script>
+<script src="json.js"></script>
+<script src="ui.js"></script>
 <script src="manage.js"></script>
 </body>
 </html>

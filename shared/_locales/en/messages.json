@@ -1,0 +1,269 @@
+{
+  "extName": {
+    "message": "Dev Cookie Manager"
+  },
+  "extDescription": {
+    "message": "Manage browser cookies for development and testing."
+  },
+
+  "headerTitle": {
+    "message": "Cookie Manager"
+  },
+  "btnDark": {
+    "message": "Dark"
+  },
+  "btnLight": {
+    "message": "Light"
+  },
+  "btnSettings": {
+    "message": "Settings"
+  },
+  "btnRefresh": {
+    "message": "Refresh"
+  },
+  "btnLoad": {
+    "message": "Load"
+  },
+  "btnCreate": {
+    "message": "Create"
+  },
+  "btnSave": {
+    "message": "Save"
+  },
+  "btnCancel": {
+    "message": "Cancel"
+  },
+  "btnImport": {
+    "message": "Import"
+  },
+  "btnManageAll": {
+    "message": "Manage all domains"
+  },
+
+  "sectionLoadCookies": {
+    "message": "Load Cookies"
+  },
+  "sectionCookies": {
+    "message": "Cookies"
+  },
+  "sectionJsonImportExport": {
+    "message": "JSON Import / Export"
+  },
+  "sectionNewCookie": {
+    "message": "Create new cookie"
+  },
+  "sectionSettings": {
+    "message": "Settings"
+  },
+
+  "placeholderDomain": {
+    "message": "Domain (e.g. localhost)"
+  },
+  "placeholderFilter": {
+    "message": "Filter..."
+  },
+  "placeholderFilterCookie": {
+    "message": "Filter cookies..."
+  },
+  "placeholderName": {
+    "message": "cookie_name"
+  },
+  "placeholderValue": {
+    "message": "cookie_value"
+  },
+  "placeholderJson": {
+    "message": "[{\"name\":\"id\",\"value\":\"abc\",\"domain\":\"example.com\",\"path\":\"/\"}]"
+  },
+
+  "labelSubdomains": {
+    "message": "Include subdomains"
+  },
+  "labelName": {
+    "message": "Name"
+  },
+  "labelValue": {
+    "message": "Value"
+  },
+  "labelDomain": {
+    "message": "Domain"
+  },
+  "labelPath": {
+    "message": "Path"
+  },
+  "labelSameSite": {
+    "message": "SameSite"
+  },
+  "labelExpires": {
+    "message": "Expires (days)"
+  },
+  "labelFontSize": {
+    "message": "Font size"
+  },
+  "labelTheme": {
+    "message": "Theme"
+  },
+  "labelLanguage": {
+    "message": "Language"
+  },
+  "labelAccent": {
+    "message": "Accent color"
+  },
+  "labelEditColor": {
+    "message": "Edit color"
+  },
+  "titleResetColor": {
+    "message": "Reset color"
+  },
+  "btnReset": {
+    "message": "Reset"
+  },
+  "themeDark": {
+    "message": "Dark"
+  },
+  "themeLight": {
+    "message": "Light"
+  },
+  "langSystem": {
+    "message": "System"
+  },
+  "labelSecure": {
+    "message": "Secure"
+  },
+  "labelHttpOnly": {
+    "message": "HttpOnly"
+  },
+
+  "btnExportAll": {
+    "message": "Export all as JSON"
+  },
+  "btnImportJson": {
+    "message": "Import JSON"
+  },
+
+  "emptyNoCookies": {
+    "message": "No cookies found."
+  },
+  "emptyNoResults": {
+    "message": "No results."
+  },
+  "emptySelectDomain": {
+    "message": "Select a domain."
+  },
+  "emptySelectSubdomain": {
+    "message": "Select a subdomain."
+  },
+  "emptyNoCookiesFor": {
+    "message": "No cookies for {domain}."
+  },
+  "emptyNoCookiesToExport": {
+    "message": "No cookies to export."
+  },
+
+  "statusCookieAccess": {
+    "message": "Cookie access: {error}"
+  },
+  "statusEnterDomain": {
+    "message": "Enter a domain or open a website."
+  },
+  "statusNoCookiesFor": {
+    "message": "No cookies for '{domain}'."
+  },
+  "statusError": {
+    "message": "Error: {error}"
+  },
+  "statusCookieSaved": {
+    "message": "Cookie saved."
+  },
+  "statusCookieDeleted": {
+    "message": "Cookie deleted."
+  },
+  "statusCookieCreated": {
+    "message": "Cookie created."
+  },
+  "statusCookiesDeleted": {
+    "message": "{count} cookie(s) deleted."
+  },
+  "statusCookiesCopied": {
+    "message": "{count} cookie(s) copied as JSON."
+  },
+  "statusJsonCopied": {
+    "message": "JSON copied to clipboard."
+  },
+  "statusJsonEntered": {
+    "message": "Enter JSON."
+  },
+  "statusInvalidJson": {
+    "message": "Invalid JSON."
+  },
+  "statusCookiesImported": {
+    "message": "{count} cookie(s) imported."
+  },
+
+  "confirmDeleteAll": {
+    "message": "Really delete {count} cookie(s)?"
+  },
+
+  "errorNameDomainRequired": {
+    "message": "Name and domain required."
+  },
+  "errorNameValueDomainRequired": {
+    "message": "Name, value and domain required."
+  },
+
+  "btnEdit": {
+    "message": "Edit"
+  },
+  "btnDel": {
+    "message": "Del"
+  },
+  "btnJsonCopy": {
+    "message": "Copy JSON"
+  },
+  "btnCopy": {
+    "message": "Copy"
+  },
+  "btnCopied": {
+    "message": "Copied!"
+  },
+  "titleConfirmDelete": {
+    "message": "Confirm deletion"
+  },
+
+  "deleteAllCount": {
+    "message": "{count} cookie(s) delete"
+  },
+
+  "labelAll": {
+    "message": "All"
+  },
+  "labelDomains": {
+    "message": "Domains"
+  },
+  "labelContainer": {
+    "message": "Container"
+  },
+  "containerDefault": {
+    "message": "Default"
+  },
+  "titleContainerColor": {
+    "message": "Change container color"
+  },
+  "titleContainerStyle": {
+    "message": "Customize container"
+  },
+  "labelColor": {
+    "message": "Color"
+  },
+  "labelCustomColor": {
+    "message": "Custom color"
+  },
+  "labelIcon": {
+    "message": "Icon"
+  },
+  "labelCustomSymbol": {
+    "message": "Custom symbol"
+  },
+  "btnApply": {
+    "message": "Apply"
+  }
+}

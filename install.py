@@ -37,8 +37,41 @@ def patch_browser_to_chrome(filepath):
         f.write(content)
 
 
+def check_css(out):
+    ok = True
+    for dirpath, _, filenames in os.walk(out):
+        for fn in filenames:
+            if not fn.endswith(".css"):
+                continue
+            path = os.path.join(dirpath, fn)
+            with open(path, "r", encoding="utf8") as f:
+                content = f.read()
+            if content.count("{") != content.count("}"):
+                print(f"  [css-check] FEHLER: ungleiche Klammern in {path}")
+                ok = False
+    return ok
+
+
+def check_json(out):
+    import json as jsonlib
+    ok = True
+    for dirpath, _, filenames in os.walk(out):
+        for fn in filenames:
+            if not fn.endswith(".json"):
+                continue
+            path = os.path.join(dirpath, fn)
+            try:
+                with open(path, "r", encoding="utf8") as f:
+                    jsonlib.load(f)
+            except Exception as e:
+                print(f"  [json-check] FEHLER in {path}: {e}")
+                ok = False
+    return ok
+
+
 def build():
     clean()
+    overall_ok = True
     for target in ("firefox", "chrome"):
         out = os.path.join(BUILD, target)
         print(f"  [{target}] copying shared...")
@@ -50,11 +83,18 @@ def build():
         )
         if target == "chrome":
             print(f"  [{target}] patching browser -> chrome...")
-            for js in ("background.js", "manage.js", os.path.join("popup", "popup.js")):
-                js_path = os.path.join(out, js)
-                if os.path.exists(js_path):
-                    patch_browser_to_chrome(js_path)
-    print("  Build complete.\n")
+            for dirpath, _, filenames in os.walk(out):
+                for fn in filenames:
+                    if fn.endswith(".js"):
+                        patch_browser_to_chrome(os.path.join(dirpath, fn))
+        if not check_css(out):
+            overall_ok = False
+        if not check_json(out):
+            overall_ok = False
+    if overall_ok:
+        print("  Build complete.\n")
+    else:
+        print("  Build mit CSS-FEHLERN abgeschlossen!\n")
 
 
 def find_chrome():
