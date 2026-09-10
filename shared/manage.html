@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Cookie Manager</title>
+<link rel="stylesheet" href="manage.css">
+</head>
+<body>
+
+<header>
+  <h1>Cookie Manager</h1>
+  <div class="header-actions">
+    <button id="refresh" class="btn secondary">Aktualisieren</button>
+    <button id="themeToggle" class="btn secondary">Dark</button>
+    <button id="settingsBtn" class="btn secondary">Einstellungen</button>
+  </div>
+</header>
+
+<main>
+  <aside id="domainList" class="panel">
+    <h2>Domains <span id="domainCount" class="badge">0</span></h2>
+    <div class="panel-search"><input id="searchDomain" placeholder="Filtern..." autocomplete="off"></div>
+    <div id="domains"></div>
+  </aside>
+
+  <aside id="subdomainList" class="panel">
+    <h2>Subdomains <span id="subdomainCount" class="badge">0</span></h2>
+    <div class="panel-search"><input id="searchSubdomain" placeholder="Filtern..." autocomplete="off"></div>
+    <div id="subdomains"></div>
+  </aside>
+
+  <section id="editor" class="panel">
+    <h2>Cookies <span id="cookieCount" class="badge">0</span></h2>
+    <div class="panel-search">
+      <input id="searchCookie" placeholder="Filtern..." autocomplete="off">
+    </div>
+    <div id="cookieEditor"></div>
+  </section>
+</main>
+
+<div id="status" class="status hidden"></div>
+
+<div id="settingsModal" class="modal hidden">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Einstellungen</h3>
+      <button id="closeSettings" class="btn secondary small">X</button>
+    </div>
+    <div class="modal-body">
+      <label>Schriftgroesse
+        <div class="range-row">
+          <input id="fontSize" type="range" min="10" max="50" value="13">
+          <span id="fontSizeVal">13px</span>
+        </div>
+      </label>
+      <label>Theme
+        <select id="settingsTheme">
+          <option value="dark">Dark</option>
+          <option value="light">Light</option>
+        </select>
+      </label>
+    </div>
+  </div>
+</div>
+
+<script src="manage.js"></script>
+</body>
+</html>

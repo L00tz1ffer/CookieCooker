@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="popup.css">
+</head>
+
+<body>
+
+<header>
+  <h1>Cookie Manager <span id="containerBadge" class="badge"></span></h1>
+  <div class="header-actions">
+    <button id="themeToggle" class="theme-toggle">Dark</button>
+    <button id="settingsBtn" class="theme-toggle">Einstellungen</button>
+  </div>
+</header>
+
+<section id="status" class="status hidden"></section>
+
+<section class="card">
+  <h2>Cookies laden</h2>
+  <div class="row">
+    <input id="domain" placeholder="Domain (z.B. localhost)" autocomplete="off">
+    <button id="load" class="btn primary">Laden</button>
+  </div>
+  <div class="row checks" style="margin-top:4px">
+    <label><input id="subdomains" type="checkbox"> Subdomains einbeziehen</label>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Cookies <span id="count" class="badge">0</span></h2>
+  <div class="row" style="margin-bottom:6px">
+    <input id="searchCookie" placeholder="Cookie filtern..." autocomplete="off" style="flex:1">
+  </div>
+  <div id="empty" class="empty">Keine Cookies gefunden.</div>
+  <div id="cookieList"></div>
+</section>
+
+<section class="card">
+  <h2>JSON Import / Export</h2>
+  <div class="row" style="margin-bottom:6px">
+    <button id="exportAll" class="btn secondary" style="flex:1">Alle als JSON</button>
+    <button id="importJson" class="btn secondary" style="flex:1">JSON importieren</button>
+  </div>
+  <div id="importArea" class="hidden">
+    <textarea id="jsonInput" rows="6" placeholder='[{"name":"id","value":"abc","domain":"example.com","path":"/"}]'></textarea>
+    <div class="row" style="margin-top:6px">
+      <button id="doImport" class="btn primary">Importieren</button>
+      <button id="cancelImport" class="btn secondary">Abbrechen</button>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Neuen Cookie erstellen</h2>
+  <form id="createForm" autocomplete="off">
+    <div class="grid">
+      <label>Name
+        <input id="cName" required placeholder="cookie_name">
+      </label>
+      <label>Wert
+        <input id="cValue" required placeholder="cookie_value">
+      </label>
+      <label>Domain
+        <input id="cDomain" required placeholder="z.B. localhost">
+      </label>
+      <label>Pfad
+        <input id="cPath" value="/" placeholder="/">
+      </label>
+      <label>SameSite
+        <select id="cSameSite">
+          <option value="lax">Lax</option>
+          <option value="strict">Strict</option>
+          <option value="none">None</option>
+        </select>
+      </label>
+      <label>Ablauf (Tage)
+        <input id="cDays" type="number" min="1" value="30">
+      </label>
+    </div>
+    <div class="row checks">
+      <label><input id="cSecure" type="checkbox"> Secure</label>
+      <label><input id="cHttpOnly" type="checkbox"> HttpOnly</label>
+    </div>
+    <button type="submit" class="btn primary">Erstellen</button>
+  </form>
+</section>
+
+<footer>
+  <button id="manageBtn" class="btn secondary" style="width:100%">Alle Domains verwalten</button>
+</footer>
+
+<div id="settingsModal" class="modal hidden">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Einstellungen</h3>
+      <button id="closeSettings" class="btn secondary small">X</button>
+    </div>
+    <div class="modal-body">
+      <label>Schriftgroesse
+        <div class="row">
+          <input id="fontSize" type="range" min="10" max="50" value="13">
+          <span id="fontSizeVal">13px</span>
+        </div>
+      </label>
+      <label>Theme
+        <select id="settingsTheme">
+          <option value="dark">Dark</option>
+          <option value="light">Light</option>
+        </select>
+      </label>
+    </div>
+  </div>
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>
