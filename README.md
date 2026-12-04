@@ -1,4 +1,4 @@
-<div align="center">
+﻿<div align="center">
 
 # Dev Cookie Manager
 
@@ -26,6 +26,7 @@
 | Search | Live filtering by name, value and domain |
 | Bulk actions | Delete all (filtered) cookies of a selection at once |
 | No native dialogs | All confirmations as custom blur modals (`CMModal`) |
+| URL privacy | Strips tracking parameters (`utm_*`, `fbclid`, `gclid`, …) from all URLs opened by the extension; configurable extra params |
 
 ---
 
@@ -93,6 +94,10 @@ as a display override inside this extension only.
 - **Accent color** and **edit color**: separate per theme, color picker with
   live preview and reset to theme default. Text on colored surfaces is
   contrast-computed automatically.
+- **Privacy & URLs**: remove tracking parameters from every URL the extension opens.
+  Default ON. Built-in denylist (`utm_*`, `fbclid`, `gclid`, `dclid`, `gbraid`,
+  `wbraid`, `msclkid`, `twclid`, `igshid`, `mc_cid`, `mc_eid`, `yclid`, `_hsenc`,
+  `_hsmi`, `vero_id`, `oly_*`, `ref`, `ref_src`) plus user-defined extra params.
 
 </details>
 
@@ -143,7 +148,41 @@ python install.py -b
 
 The build copies `shared/`, adds the browser manifest, patches all
 `browser.*` calls to `chrome.*` for Chrome, and validates CSS braces as
-well as JSON syntax.
+well as JSON syntax. It also emits `build/firefox.zip` and `build/chrome.zip`.
+
+---
+
+## Debug boot loader (optional)
+
+`boot_load_extension.py` builds and loads the extension as a debug install:
+
+```bash
+# run now (build + launch)
+python boot_load_extension.py --run -ff -cr
+
+# register at Windows user logon (no admin)
+python boot_load_extension.py --register -ff -cr
+python boot_load_extension.py --unregister
+```
+
+- **Chrome**: launched with `--load-extension` and a dedicated `--user-data-dir`.
+- **Firefox**: prefers `web-ext run` (real temporary add-on load). Without `web-ext`,
+  it falls back to a dedicated dev profile and opens `about:debugging`.
+- State/logs: `build/.boot-loader/`.
+
+---
+
+## Releases (GitHub Actions)
+
+`.github/workflows/release.yml` builds on tag push (`v*`) or manual dispatch:
+
+```bash
+git tag v1.0.1
+git push origin v1.0.1
+```
+
+The workflow runs `python install.py -b` and attaches `build/firefox.zip` and
+`build/chrome.zip` to the GitHub Release.
 
 ---
 
@@ -197,6 +236,8 @@ well as JSON syntax.
 
 ```
 cookieditor/
+├── .github/workflows/
+│   └── release.yml          # Tag/manual build → release zips
 ├── shared/                  # Shared source files
 │   ├── popup/
 │   │   ├── popup.html       # Widget layout
@@ -206,12 +247,13 @@ cookieditor/
 │   ├── manage.css           # Manager tab styles
 │   ├── manage.js            # Manager tab logic
 │   ├── i18n.js              # msg()/applyI18n() + language override (CMI18n)
-│   ├── settings.js          # Theme/font/language/colors (CMSettings)
+│   ├── settings.js          # Theme/font/language/colors/privacy (CMSettings)
 │   ├── cookies.js           # Cookie API + container/store (CMCookies)
 │   ├── json.js              # Export/import (CMJson)
 │   ├── ui.js                # Status, forms, popup sizing (CMUi)
 │   ├── modal.js + modal.css # Dialog module: confirm/text/custom (CMModal)
 │   ├── containericons.js    # Container icons as line SVGs
+│   ├── url.js               # URL sanitize + openTab (CMUrl)
 │   └── background.js        # Background script
 │   └── _locales/
 │       ├── en/messages.json # English strings
@@ -220,7 +262,8 @@ cookieditor/
 │   └── manifest.json        # Firefox manifest V3
 ├── chrome/
 │   └── manifest.json        # Chrome manifest V3
-├── install.py               # Build script (incl. CSS/JSON checks)
+├── install.py               # Build script (incl. CSS/JSON checks, zips)
+├── boot_load_extension.py   # Optional debug boot/logon loader
 └── README.md
 ```
 
@@ -247,7 +290,7 @@ python install.py -ff
 # Build for Chrome (+ open)
 python install.py -cr
 
-# Build only (with checks)
+# Build only (with checks + zips)
 python install.py -b
 ```
 
