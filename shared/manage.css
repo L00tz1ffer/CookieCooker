@@ -535,3 +535,50 @@ input[type="range"]:focus {
     margin-left: auto;
     white-space: nowrap;
 }
+
+
+/* --- Settings: privacy / URL section --- */
+.settings-sep {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 8px 0;
+}
+.modal-body h4 {
+    font-size: 0.85em;
+    font-weight: 600;
+    color: var(--text);
+    margin: 0 0 4px;
+}
+.check-row {
+    flex-direction: row !important;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 0.85em;
+    color: var(--text);
+}
+.check-row input[type="checkbox"] {
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+.settings-help {
+    font-size: 0.75em;
+    color: var(--text-muted);
+    margin: -2px 0 4px;
+    line-height: 1.35;
+}
+.modal-body textarea {
+    width: 100%;
+    min-height: 48px;
+    resize: vertical;
+    padding: 5px 7px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    font-size: 0.85em;
+    font-family: inherit;
+    background: var(--bg-input);
+    color: var(--text);
+    outline: none;
+}
+.modal-body textarea:focus {
+    border-color: var(--border-focus);
+}

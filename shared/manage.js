@@ -764,6 +764,9 @@ function initEventListeners() {
         accentReset: document.getElementById("accentReset"),
         editColor: document.getElementById("editColor"),
         editReset: document.getElementById("editReset"),
+        sanitizeUrls: document.getElementById("sanitizeUrls"),
+        trackingParams: document.getElementById("trackingParams"),
+        resetTrackingParams: document.getElementById("resetTrackingParams"),
         onLanguageChange: async () => {
             await loadContainers();
             renderDomains();

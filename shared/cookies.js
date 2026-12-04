@@ -62,7 +62,27 @@ const CMCookies = {
     async fetchAll() {
         const opts = {};
         this._storeOpts(opts);
-        return await browser.cookies.getAll(opts);
+        const base = await browser.cookies.getAll(opts);
+        // Firefox Total Cookie Protection stores cookies partitioned by
+        // top-level site. getAll() without partitionKey may omit them,
+        // so also query partitioned cookies and merge (deduped).
+        let merged = base || [];
+        try {
+            const partOpts = { ...opts, partitionKey: {} };
+            const parted = await browser.cookies.getAll(partOpts);
+            if (parted && parted.length) {
+                const seen = new Set(merged.map(c => this._cookieKey(c)));
+                for (const c of parted) {
+                    const k = this._cookieKey(c);
+                    if (!seen.has(k)) { seen.add(k); merged.push(c); }
+                }
+            }
+        } catch (e) { /* partitionKey unsupported (Chrome/old FF) */ }
+        return merged;
+    },
+
+    _cookieKey(c) {
+        return [c.storeId||'', c.name||'', c.domain||'', c.path||'', c.secure?'1':'0', c.httpOnly?'1':'0'].join('|');
     },
 
     async fetchForDomain(domain, includeSubdomains) {

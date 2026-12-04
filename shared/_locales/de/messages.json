@@ -5,7 +5,6 @@
   "extDescription": {
     "message": "Browser-Cookies fuer Entwicklung und Test verwalten."
   },
-
   "headerTitle": {
     "message": "Cookie Manager"
   },
@@ -39,7 +38,6 @@
   "btnManageAll": {
     "message": "Alle Domains verwalten"
   },
-
   "sectionLoadCookies": {
     "message": "Cookies laden"
   },
@@ -55,7 +53,6 @@
   "sectionSettings": {
     "message": "Einstellungen"
   },
-
   "placeholderDomain": {
     "message": "Domain (z.B. localhost)"
   },
@@ -74,7 +71,6 @@
   "placeholderJson": {
     "message": "[{\"name\":\"id\",\"value\":\"abc\",\"domain\":\"example.com\",\"path\":\"/\"}]"
   },
-
   "labelSubdomains": {
     "message": "Subdomains einbeziehen"
   },
@@ -132,14 +128,12 @@
   "labelHttpOnly": {
     "message": "HttpOnly"
   },
-
   "btnExportAll": {
     "message": "Alle als JSON"
   },
   "btnImportJson": {
     "message": "JSON importieren"
   },
-
   "emptyNoCookies": {
     "message": "Keine Cookies gefunden."
   },
@@ -158,7 +152,6 @@
   "emptyNoCookiesToExport": {
     "message": "Keine Cookies zum Exportieren."
   },
-
   "statusCookieAccess": {
     "message": "Cookie-Zugriff: {error}"
   },
@@ -198,18 +191,15 @@
   "statusCookiesImported": {
     "message": "{count} Cookie(s) importiert."
   },
-
   "confirmDeleteAll": {
     "message": "Wirklich {count} Cookie(s) loeschen?"
   },
-
   "errorNameDomainRequired": {
     "message": "Name und Domain erforderlich."
   },
   "errorNameValueDomainRequired": {
     "message": "Name, Wert und Domain erforderlich."
   },
-
   "btnEdit": {
     "message": "Edit"
   },
@@ -228,11 +218,9 @@
   "titleConfirmDelete": {
     "message": "Loeschen bestaetigen"
   },
-
   "deleteAllCount": {
     "message": "{count} Cookie(s) loeschen"
   },
-
   "labelAll": {
     "message": "Alle"
   },
@@ -265,5 +253,23 @@
   },
   "btnApply": {
     "message": "Uebernehmen"
+  },
+  "labelSanitizeUrls": {
+    "message": "Tracking-Parameter beim Öffnen von Links entfernen"
+  },
+  "btnResetTracking": {
+    "message": "Tracking-Liste zurücksetzen"
+  },
+  "sectionPrivacy": {
+    "message": "Privatsphäre & URLs"
+  },
+  "helpSanitizeUrls": {
+    "message": "Entfernt bekannte Tracking-Parameter (utm_*, fbclid, gclid, etc.) aus allen URLs, die diese Erweiterung öffnet."
+  },
+  "labelTrackingParams": {
+    "message": "Zusätzliche Tracking-Parameter (Komma oder Leerzeichen getrennt)"
+  },
+  "placeholderTrackingParams": {
+    "message": "z. B. my_param, campaignid"
   }
 }

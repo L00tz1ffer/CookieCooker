@@ -232,5 +232,25 @@ const CMSettings = {
             settingsTheme.value = next;
             CMSettings.refreshColorUI();
         });
+
+        // --- URL privacy / tracking-stripping ---
+        const { sanitizeUrls, trackingParams, resetTrackingParams } = options;
+        if (sanitizeUrls) {
+            sanitizeUrls.checked = CMUrl.isEnabled();
+            sanitizeUrls.addEventListener("change", e => CMUrl.setEnabled(e.target.checked));
+        }
+        if (trackingParams) {
+            trackingParams.value = CMUrl.extraParamsText();
+            trackingParams.addEventListener("change", e => {
+                CMUrl.setExtraParamsFromText(e.target.value);
+                e.target.value = CMUrl.extraParamsText();
+            });
+        }
+        if (resetTrackingParams) {
+            resetTrackingParams.addEventListener("click", () => {
+                localStorage.removeItem(CMUrl._storageKeyParams);
+                if (trackingParams) trackingParams.value = "";
+            });
+        }
     }
 };

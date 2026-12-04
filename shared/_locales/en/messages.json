@@ -5,7 +5,6 @@
   "extDescription": {
     "message": "Manage browser cookies for development and testing."
   },
-
   "headerTitle": {
     "message": "Cookie Manager"
   },
@@ -39,7 +38,6 @@
   "btnManageAll": {
     "message": "Manage all domains"
   },
-
   "sectionLoadCookies": {
     "message": "Load Cookies"
   },
@@ -55,7 +53,6 @@
   "sectionSettings": {
     "message": "Settings"
   },
-
   "placeholderDomain": {
     "message": "Domain (e.g. localhost)"
   },
@@ -74,7 +71,6 @@
   "placeholderJson": {
     "message": "[{\"name\":\"id\",\"value\":\"abc\",\"domain\":\"example.com\",\"path\":\"/\"}]"
   },
-
   "labelSubdomains": {
     "message": "Include subdomains"
   },
@@ -132,14 +128,12 @@
   "labelHttpOnly": {
     "message": "HttpOnly"
   },
-
   "btnExportAll": {
     "message": "Export all as JSON"
   },
   "btnImportJson": {
     "message": "Import JSON"
   },
-
   "emptyNoCookies": {
     "message": "No cookies found."
   },
@@ -158,7 +152,6 @@
   "emptyNoCookiesToExport": {
     "message": "No cookies to export."
   },
-
   "statusCookieAccess": {
     "message": "Cookie access: {error}"
   },
@@ -198,18 +191,15 @@
   "statusCookiesImported": {
     "message": "{count} cookie(s) imported."
   },
-
   "confirmDeleteAll": {
     "message": "Really delete {count} cookie(s)?"
   },
-
   "errorNameDomainRequired": {
     "message": "Name and domain required."
   },
   "errorNameValueDomainRequired": {
     "message": "Name, value and domain required."
   },
-
   "btnEdit": {
     "message": "Edit"
   },
@@ -228,11 +218,9 @@
   "titleConfirmDelete": {
     "message": "Confirm deletion"
   },
-
   "deleteAllCount": {
     "message": "{count} cookie(s) delete"
   },
-
   "labelAll": {
     "message": "All"
   },
@@ -265,5 +253,23 @@
   },
   "btnApply": {
     "message": "Apply"
+  },
+  "labelSanitizeUrls": {
+    "message": "Remove tracking parameters when opening links"
+  },
+  "btnResetTracking": {
+    "message": "Reset tracking list"
+  },
+  "sectionPrivacy": {
+    "message": "Privacy & URLs"
+  },
+  "helpSanitizeUrls": {
+    "message": "Strips known tracking parameters (utm_*, fbclid, gclid, etc.) from all URLs opened by this extension."
+  },
+  "labelTrackingParams": {
+    "message": "Extra tracking parameters to strip (comma or space separated)"
+  },
+  "placeholderTrackingParams": {
+    "message": "e.g. my_param, campaignid"
   }
 }

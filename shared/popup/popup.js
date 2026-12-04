@@ -248,7 +248,7 @@ function initEventListeners() {
     document.getElementById("createForm").addEventListener("submit", createCookie);
     document.getElementById("searchCookie").addEventListener("input", render);
     document.getElementById("manageBtn").addEventListener("click", () => {
-        browser.tabs.create({ url: browser.runtime.getURL("manage.html") });
+        CMUrl.openTab(browser.runtime.getURL("manage.html"));
     });
 
     document.getElementById("exportAll").addEventListener("click", exportAll);
@@ -274,6 +274,9 @@ function initEventListeners() {
         accentReset: document.getElementById("accentReset"),
         editColor: document.getElementById("editColor"),
         editReset: document.getElementById("editReset"),
+        sanitizeUrls: document.getElementById("sanitizeUrls"),
+        trackingParams: document.getElementById("trackingParams"),
+        resetTrackingParams: document.getElementById("resetTrackingParams"),
         onLanguageChange: async () => { render(); }
     });
 }

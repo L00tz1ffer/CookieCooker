@@ -1,0 +1,18 @@
+﻿# build artifacts
+build/
+*.zip
+
+# python
+__pycache__/
+*.py[cod]
+*.class
+
+# os/editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# local scratch
+_tmp_patch.txt
+build/.boot-loader/

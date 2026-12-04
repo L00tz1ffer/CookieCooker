@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
@@ -132,11 +132,26 @@
           <span id="editThemeName" class="color-theme"></span>
         </div>
       </label>
+
+      <hr class="settings-sep">
+      <h4 data-i18n="sectionPrivacy">Privatsphäre & URLs</h4>
+      <label class="check-row">
+        <input id="sanitizeUrls" type="checkbox" checked>
+        <span data-i18n="labelSanitizeUrls">Tracking-Parameter beim Öffnen von Links entfernen</span>
+      </label>
+      <p class="settings-help" data-i18n="helpSanitizeUrls">Entfernt bekannte Tracking-Parameter (utm_*, fbclid, gclid, etc.) aus allen URLs, die diese Erweiterung öffnet.</p>
+      <label><span data-i18n="labelTrackingParams">Zusätzliche Tracking-Parameter (Komma oder Leerzeichen getrennt)</span>
+        <textarea id="trackingParams" rows="2" data-i18n-placeholder="placeholderTrackingParams" placeholder="z. B. my_param, campaignid"></textarea>
+      </label>
+      <div class="row">
+        <button id="resetTrackingParams" class="btn secondary small" data-i18n="btnResetTracking">Tracking-Liste zurücksetzen</button>
+      </div>
     </div>
   </div>
 </div>
 
 <script src="../i18n.js"></script>
+<script src="../url.js"></script>
 <script src="../settings.js"></script>
 <script src="../modal.js"></script>
 <script src="../cookies.js"></script>
@@ -145,3 +160,4 @@
 <script src="popup.js"></script>
 </body>
 </html>
+

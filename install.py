@@ -75,6 +75,18 @@ def check_json(out):
     return ok
 
 
+# Create distributable zip archives from the built folders.
+# Firefox/Chrome stores and manual installs often expect a zip.
+def zip_artifacts():
+    for target in ("firefox", "chrome"):
+        folder = os.path.join(BUILD, target)
+        if not os.path.isdir(folder):
+            continue
+        base = os.path.join(BUILD, target)
+        archive = shutil.make_archive(base, "zip", folder)
+        print(f"  [zip] {os.path.relpath(archive, ROOT)}")
+
+
 def build():
     clean()
     overall_ok = True
@@ -98,6 +110,7 @@ def build():
         if not check_json(out):
             overall_ok = False
     if overall_ok:
+        zip_artifacts()
         print("  Build complete.\n")
     else:
         print("  Build finished WITH ERRORS!\n")
