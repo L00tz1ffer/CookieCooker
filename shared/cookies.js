@@ -82,18 +82,20 @@ const CMCookies = {
     },
 
     _cookieKey(c) {
-        return [c.storeId||'', c.name||'', c.domain||'', c.path||'', c.secure?'1':'0', c.httpOnly?'1':'0'].join('|');
+        const pk = c.partitionKey && c.partitionKey.topLevelSite ? c.partitionKey.topLevelSite : '';
+        return [c.storeId||'', c.name||'', c.domain||'', c.path||'', c.secure?'1':'0', c.httpOnly?'1':'0', pk].join('|');
     },
 
     async fetchForDomain(domain, includeSubdomains) {
         const all = await this.fetchAll();
         if (!domain) return all;
+        const needle = this.cleanDomain(String(domain).toLowerCase());
         return all.filter(c => {
-            const d = (c.domain || "").replace(/^\./, "");
+            const d = this.cleanDomain(String(c.domain || "").toLowerCase());
             if (includeSubdomains) {
-                return d === domain || d.endsWith("." + domain);
+                return d === needle || d.endsWith("." + needle);
             }
-            return d === domain;
+            return d === needle;
         });
     },
 
